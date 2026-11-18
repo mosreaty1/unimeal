@@ -18,7 +18,15 @@ class WelcomeScreen extends StatelessWidget {
             padding: const EdgeInsets.fromLTRB(24, 24, 24, 24),
             child: Column(children: [
               Align(alignment: AlignmentDirectional.centerEnd, child: const LangToggle()),
-              const SizedBox(height: 8),
+              ListenableBuilder(
+                listenable: app,
+                builder: (_, __) => app.logoBytes == null
+                    ? const SizedBox(height: 8)
+                    : Padding(
+                        padding: const EdgeInsets.only(top: 4, bottom: 10),
+                        child: Image.memory(app.logoBytes!, height: 72, fit: BoxFit.contain, gaplessPlayback: true),
+                      ),
+              ),
               const Text("IT'S TIME FOR", style: TextStyle(fontSize: 15, letterSpacing: 1)),
               const SizedBox(height: 10),
               Wrap(

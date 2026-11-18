@@ -24,6 +24,7 @@ class AppState extends ChangeNotifier {
   SharedPreferences? _p;
   String splashImage = '';
   Uint8List? splashBytes;
+  Uint8List? logoBytes;
 
   Future<void> init(Repo r) async {
     repo = r;
@@ -31,10 +32,13 @@ class AppState extends ChangeNotifier {
     favorites.addAll(_p!.getStringList('fav') ?? []);
     uiLang = _p!.getString('lang') ?? 'ar';
     _setSplash(_p!.getString('splash') ?? '');
+    _setLogo(_p!.getString('logo') ?? '');
     // Refresh the splash image from the dashboard without blocking startup.
-    repo.splashImage().timeout(const Duration(seconds: 6)).then((v) {
-      _p?.setString('splash', v);
-      _setSplash(v);
+    repo.branding().timeout(const Duration(seconds: 6)).then((v) {
+      _p?.setString('splash', v.splash);
+      _p?.setString('logo', v.logo);
+      _setSplash(v.splash);
+      _setLogo(v.logo);
       notifyListeners();
     }).catchError((_) {});
     final u = _p!.getString('user');
@@ -42,6 +46,14 @@ class AppState extends ChangeNotifier {
       final m = jsonDecode(u) as Map<String, dynamic>;
       user = AppUser.fromMap(m['id'], m);
       await loadUniversity(user!.uniId);
+    }
+  }
+
+  void _setLogo(String v) {
+    try {
+      logoBytes = v.isEmpty ? null : base64Decode(v.substring(v.indexOf(',') + 1));
+    } catch (_) {
+      logoBytes = null;
     }
   }
 
