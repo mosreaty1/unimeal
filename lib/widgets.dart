@@ -1,0 +1,443 @@
+import 'dart:math' as math;
+
+import 'package:material_ui/material_ui.dart';
+
+import 'models.dart';
+import 'theme.dart';
+
+/// Soft sky-blue gradient used behind the welcome / auth screens.
+class SkyBackground extends StatelessWidget {
+  final Widget child;
+  const SkyBackground({super.key, required this.child});
+  @override
+  Widget build(BuildContext context) => Container(
+        decoration: const BoxDecoration(
+          gradient: LinearGradient(
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
+            colors: [Color(0xFF8CCBFF), Color(0xFFD9F1FF), Color(0xFFF4FBFF)],
+          ),
+        ),
+        child: child,
+      );
+}
+
+class RoundBack extends StatelessWidget {
+  final VoidCallback? onTap;
+  final IconData icon;
+  const RoundBack({super.key, this.onTap, this.icon = Icons.arrow_back});
+  @override
+  Widget build(BuildContext context) => InkWell(
+        onTap: onTap ?? () => Navigator.maybePop(context),
+        customBorder: const CircleBorder(),
+        child: Container(
+          width: 52,
+          height: 52,
+          decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              color: Colors.white,
+              border: Border.all(color: C.line)),
+          child: Icon(icon, color: C.ink, size: 22),
+        ),
+      );
+}
+
+/// Page header: round back button + centered title (matches the design).
+class PageHeader extends StatelessWidget {
+  final String title;
+  final Widget? trailing;
+  final bool back;
+  const PageHeader(this.title, {super.key, this.trailing, this.back = true});
+  @override
+  Widget build(BuildContext context) => Padding(
+        padding: const EdgeInsets.fromLTRB(20, 10, 20, 10),
+        child: Row(children: [
+          back ? const RoundBack() : const SizedBox(width: 52),
+          Expanded(child: Center(child: Text(title, style: h2.copyWith(fontSize: 22)))),
+          SizedBox(width: 52, child: trailing),
+        ]),
+      );
+}
+
+/// Dark pill button with an arrow thumb – tap it or slide the thumb.
+class SwipeButton extends StatefulWidget {
+  final String label;
+  final VoidCallback onDone;
+  final IconData icon;
+  final Color? bg;
+  final bool busy;
+  const SwipeButton(
+      {super.key,
+      required this.label,
+      required this.onDone,
+      this.icon = Icons.chevron_right,
+      this.bg,
+      this.busy = false});
+  @override
+  State<SwipeButton> createState() => _SwipeButtonState();
+}
+
+class _SwipeButtonState extends State<SwipeButton> {
+  double dx = 0;
+  @override
+  Widget build(BuildContext context) {
+    return LayoutBuilder(builder: (context, c) {
+      const thumbW = 104.0;
+      final maxDx = c.maxWidth - thumbW - 12;
+      return Container(
+        height: 68,
+        padding: const EdgeInsets.all(6),
+        decoration: BoxDecoration(
+          color: widget.bg ?? Colors.white,
+          borderRadius: BorderRadius.circular(40),
+          border: Border.all(color: C.line),
+        ),
+        child: Stack(alignment: Alignment.centerLeft, children: [
+          Positioned.fill(
+            child: Row(children: [
+              const SizedBox(width: thumbW),
+              Expanded(
+                  child: Center(
+                      child: Text(widget.label,
+                          style: body.copyWith(fontSize: 17, fontWeight: FontWeight.w600)))),
+              const Padding(
+                padding: EdgeInsets.only(right: 16),
+                child: Text('›››', style: TextStyle(fontSize: 22, color: C.muted, letterSpacing: -2)),
+              ),
+            ]),
+          ),
+          Positioned(
+            left: dx,
+            child: GestureDetector(
+              onHorizontalDragUpdate: (d) =>
+                  setState(() => dx = (dx + d.delta.dx).clamp(0.0, maxDx)),
+              onHorizontalDragEnd: (_) {
+                final done = dx > maxDx * .7;
+                setState(() => dx = 0);
+                if (done && !widget.busy) widget.onDone();
+              },
+              onTap: widget.busy ? null : widget.onDone,
+              child: Container(
+                width: thumbW,
+                height: 56,
+                decoration: BoxDecoration(
+                    color: C.ink, borderRadius: BorderRadius.circular(34)),
+                child: widget.busy
+                    ? const Center(
+                        child: SizedBox(
+                            width: 22,
+                            height: 22,
+                            child: CircularProgressIndicator(strokeWidth: 2.5, color: Colors.white)))
+                    : Icon(widget.icon, color: Colors.white, size: 28),
+              ),
+            ),
+          ),
+        ]),
+      );
+    });
+  }
+}
+
+class PillButton extends StatelessWidget {
+  final String label;
+  final VoidCallback? onTap;
+  final bool dark;
+  const PillButton(this.label, {super.key, this.onTap, this.dark = true});
+  @override
+  Widget build(BuildContext context) => InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(40),
+        child: Container(
+          height: 56,
+          alignment: Alignment.center,
+          padding: const EdgeInsets.symmetric(horizontal: 28),
+          decoration: BoxDecoration(
+              color: dark ? (onTap == null ? C.muted : C.ink) : C.surface,
+              borderRadius: BorderRadius.circular(40)),
+          child: Text(label,
+              style: TextStyle(
+                  fontSize: 16,
+                  fontWeight: FontWeight.w700,
+                  color: dark ? Colors.white : C.ink)),
+        ),
+      );
+}
+
+class Tag extends StatelessWidget {
+  final String text;
+  final bool active;
+  final VoidCallback? onTap;
+  const Tag(this.text, {super.key, this.active = false, this.onTap});
+  @override
+  Widget build(BuildContext context) => GestureDetector(
+        onTap: onTap,
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 180),
+          alignment: Alignment.center,
+          padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
+          decoration: BoxDecoration(
+              color: active ? C.ink : C.surface,
+              borderRadius: BorderRadius.circular(40)),
+          child: Text(text,
+              style: TextStyle(
+                  fontSize: 13.5,
+                  fontWeight: FontWeight.w600,
+                  color: active ? Colors.white : C.ink)),
+        ),
+      );
+}
+
+class RatingChip extends StatelessWidget {
+  final double rating;
+  const RatingChip(this.rating, {super.key});
+  @override
+  Widget build(BuildContext context) => Container(
+        padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 5),
+        decoration: BoxDecoration(
+            color: Colors.white.withValues(alpha: .85),
+            borderRadius: BorderRadius.circular(20)),
+        child: Row(mainAxisSize: MainAxisSize.min, children: [
+          const Icon(Icons.star_rounded, size: 14, color: C.ink),
+          const SizedBox(width: 3),
+          Text(rating.toStringAsFixed(1),
+              style: const TextStyle(fontSize: 11.5, fontWeight: FontWeight.w600)),
+        ]),
+      );
+}
+
+class IconCircle extends StatelessWidget {
+  final IconData icon;
+  final VoidCallback? onTap;
+  final double size;
+  final Color bg, fg;
+  const IconCircle(this.icon,
+      {super.key,
+      this.onTap,
+      this.size = 46,
+      this.bg = C.ink,
+      this.fg = Colors.white});
+  @override
+  Widget build(BuildContext context) => InkWell(
+        onTap: onTap,
+        customBorder: const CircleBorder(),
+        child: Container(
+          width: size,
+          height: size,
+          decoration: BoxDecoration(color: bg, shape: BoxShape.circle),
+          child: Icon(icon, color: fg, size: size * .46),
+        ),
+      );
+}
+
+/// Illustrated takeaway cup, tinted per product (replaces photos).
+class CupArt extends StatelessWidget {
+  final Color color;
+  final double size;
+  final double tilt;
+  const CupArt(this.color, {super.key, this.size = 120, this.tilt = 0});
+  @override
+  Widget build(BuildContext context) => Transform.rotate(
+        angle: tilt,
+        child: SizedBox(
+            width: size, height: size * 1.25, child: CustomPaint(painter: _CupPainter(color))),
+      );
+}
+
+class _CupPainter extends CustomPainter {
+  final Color color;
+  _CupPainter(this.color);
+  @override
+  void paint(Canvas canvas, Size s) {
+    final w = s.width, h = s.height;
+    final lidH = h * .13;
+    // body
+    final body = Path()
+      ..moveTo(w * .10, lidH)
+      ..lineTo(w * .90, lidH)
+      ..lineTo(w * .78, h)
+      ..quadraticBezierTo(w * .76, h * 1.0, w * .72, h)
+      ..lineTo(w * .28, h)
+      ..quadraticBezierTo(w * .24, h * 1.0, w * .22, h)
+      ..close();
+    canvas.drawShadow(body, Colors.black26, 6, false);
+    canvas.drawPath(body, Paint()..color = Colors.white.withValues(alpha: .92));
+    // coloured sleeve
+    final sy = h * .34;
+    final sleeve = Path()
+      ..moveTo(w * .10 + (w * .12 * (sy - lidH) / (h - lidH)), sy)
+      ..lineTo(w * .90 - (w * .12 * (sy - lidH) / (h - lidH)), sy)
+      ..lineTo(w * .78 - 0.0, h)
+      ..lineTo(w * .22, h)
+      ..close();
+    canvas.drawPath(
+        sleeve,
+        Paint()
+          ..shader = LinearGradient(
+            colors: [Color.lerp(color, Colors.white, .25)!, color, Color.lerp(color, Colors.black, .18)!],
+          ).createShader(Rect.fromLTWH(0, sy, w, h - sy)));
+    // lid
+    final lid = RRect.fromRectAndRadius(
+        Rect.fromLTWH(w * .04, 0, w * .92, lidH), Radius.circular(lidH / 2.2));
+    canvas.drawRRect(lid, Paint()..color = Color.lerp(color, Colors.black, .35)!);
+    canvas.drawRRect(
+        RRect.fromRectAndRadius(Rect.fromLTWH(w * .04, 0, w * .92, lidH * .45),
+            Radius.circular(lidH / 2.2)),
+        Paint()..color = Colors.white.withValues(alpha: .18));
+    // emblem
+    final cx = w / 2, cy = sy + (h - sy) * .48, r = w * .17;
+    canvas.drawCircle(
+        Offset(cx, cy),
+        r,
+        Paint()
+          ..color = Colors.white
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = w * .022);
+    final leaf = Path()
+      ..moveTo(cx, cy - r * .62)
+      ..quadraticBezierTo(cx + r * .62, cy - r * .1, cx, cy + r * .12)
+      ..quadraticBezierTo(cx - r * .62, cy - r * .1, cx, cy - r * .62);
+    canvas.drawPath(leaf, Paint()..color = Colors.white);
+    canvas.drawRRect(
+        RRect.fromRectAndRadius(
+            Rect.fromCenter(center: Offset(cx, cy + r * .42), width: r * 1.05, height: r * .38),
+            Radius.circular(r * .2)),
+        Paint()..color = Colors.white);
+  }
+
+  @override
+  bool shouldRepaint(covariant _CupPainter old) => old.color != color;
+}
+
+/// Product art: cup for drinks, big emoji for food.
+class ItemArt extends StatelessWidget {
+  final MenuItem item;
+  final double size;
+  final double tilt;
+  const ItemArt(this.item, {super.key, this.size = 100, this.tilt = -0.12});
+  @override
+  Widget build(BuildContext context) => item.isDrink
+      ? CupArt(item.tint, size: size, tilt: tilt)
+      : SizedBox(
+          width: size,
+          height: size * 1.1,
+          child: Center(
+              child: Transform.rotate(
+                  angle: tilt,
+                  child: Text(item.emoji, style: TextStyle(fontSize: size * .72)))));
+}
+
+Color pastel(Color c) => Color.lerp(c, Colors.white, .78)!;
+
+/// Curved black bottom bar with a floating centre button (QR / orders).
+class UniNavBar extends StatelessWidget {
+  final int index;
+  final ValueChanged<int> onTap;
+  final int cartCount;
+  const UniNavBar(
+      {super.key, required this.index, required this.onTap, required this.cartCount});
+
+  Widget _item(int i, IconData icon, String label, {int badge = 0}) {
+    final on = index == i;
+    return Expanded(
+      child: InkWell(
+        onTap: () => onTap(i),
+        borderRadius: BorderRadius.circular(30),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(vertical: 8),
+          child: Column(mainAxisSize: MainAxisSize.min, children: [
+            Stack(clipBehavior: Clip.none, children: [
+              Icon(icon, color: on ? C.accent : Colors.white, size: 24),
+              if (badge > 0)
+                Positioned(
+                  right: -8,
+                  top: -6,
+                  child: Container(
+                    padding: const EdgeInsets.all(4),
+                    decoration: const BoxDecoration(color: C.accent, shape: BoxShape.circle),
+                    child: Text('$badge',
+                        style: const TextStyle(fontSize: 9, color: Colors.white, fontWeight: FontWeight.w700)),
+                  ),
+                ),
+            ]),
+            const SizedBox(height: 4),
+            Text(label,
+                style: TextStyle(fontSize: 11, color: on ? C.accent : Colors.white)),
+          ]),
+        ),
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return SafeArea(
+      top: false,
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(14, 0, 14, 10),
+        child: SizedBox(
+          height: 96,
+          child: Stack(alignment: Alignment.bottomCenter, children: [
+            Container(
+              height: 72,
+              decoration: BoxDecoration(
+                  color: C.ink, borderRadius: BorderRadius.circular(40)),
+              child: Row(children: [
+                const SizedBox(width: 8),
+                _item(0, Icons.home_outlined, 'Home'),
+                _item(1, Icons.favorite_border, 'Favorite'),
+                const SizedBox(width: 84),
+                _item(3, Icons.shopping_bag_outlined, 'Cart', badge: cartCount),
+                _item(4, Icons.person_outline, 'Profile'),
+                const SizedBox(width: 8),
+              ]),
+            ),
+            Positioned(
+              top: 0,
+              child: GestureDetector(
+                onTap: () => onTap(2),
+                child: Container(
+                  width: 74,
+                  height: 74,
+                  padding: const EdgeInsets.all(7),
+                  decoration: const BoxDecoration(color: Colors.white, shape: BoxShape.circle),
+                  child: Container(
+                    decoration: BoxDecoration(
+                        shape: BoxShape.circle,
+                        color: index == 2 ? C.accent : C.teal),
+                    child: const Icon(Icons.qr_code_2_rounded, color: Colors.white, size: 30),
+                  ),
+                ),
+              ),
+            ),
+          ]),
+        ),
+      ),
+    );
+  }
+}
+
+String money(double v) => '\$${v.toStringAsFixed(2)}';
+
+String fmtTime(DateTime t) {
+  final h = t.hour % 12 == 0 ? 12 : t.hour % 12;
+  return '$h:${t.minute.toString().padLeft(2, '0')} ${t.hour < 12 ? 'AM' : 'PM'}';
+}
+
+String fmtDay(DateTime t) {
+  final n = DateTime.now();
+  if (t.year == n.year && t.month == n.month && t.day == n.day) return 'Today';
+  return '${t.day}/${t.month}';
+}
+
+void toast(BuildContext c, String msg) {
+  ScaffoldMessenger.of(c)
+    ..hideCurrentSnackBar()
+    ..showSnackBar(SnackBar(
+      content: Text(msg),
+      behavior: SnackBarBehavior.floating,
+      backgroundColor: C.ink,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
+    ));
+}
+
+double deg(double d) => d * math.pi / 180;
