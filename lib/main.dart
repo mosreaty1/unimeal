@@ -1,4 +1,5 @@
 import 'package:firebase_core/firebase_core.dart';
+import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'firebase_options.dart';
@@ -20,6 +21,11 @@ Future<void> main() async {
       repo = DemoRepo();
     }
   }
+  SystemChrome.setSystemUIOverlayStyle(const SystemUiOverlayStyle(
+    systemNavigationBarColor: Colors.white,
+    systemNavigationBarIconBrightness: Brightness.dark,
+    systemNavigationBarDividerColor: Colors.transparent,
+  ));
   await app.init(repo);
   runApp(const UnimealApp());
 }
@@ -35,9 +41,19 @@ class UnimealApp extends StatelessWidget {
         debugShowCheckedModeBanner: false,
         theme: buildTheme(),
         // Right-to-left layout when the app language is Arabic.
+        // RTL for Arabic, and keep every screen above the Android system
+        // navigation bar (3-button or gesture) so nothing overlaps it.
         builder: (context, child) => Directionality(
           textDirection: uiLang == 'ar' ? TextDirection.rtl : TextDirection.ltr,
-          child: child!,
+          child: ColoredBox(
+            color: Colors.white,
+            child: SafeArea(
+              top: false,
+              left: false,
+              right: false,
+              child: child!,
+            ),
+          ),
         ),
         home: ListenableBuilder(
           listenable: app,
