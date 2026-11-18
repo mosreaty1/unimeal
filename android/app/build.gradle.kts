@@ -5,6 +5,15 @@ plugins {
 }
 
 android {
+    signingConfigs {
+        // TEST key only (the standard Android debug key). Replace before publishing to Play Store.
+        create("unimealTest") {
+            storeFile = file("unimeal-test.keystore")
+            storePassword = "android"
+            keyAlias = "androiddebugkey"
+            keyPassword = "android"
+        }
+    }
     namespace = "com.unimeal.unimeal"
     compileSdk = flutter.compileSdkVersion
     ndkVersion = flutter.ndkVersion
@@ -33,7 +42,7 @@ android {
         release {
             // TODO: Add your own signing config for the release build.
             // Signing with the debug keys for now, so `flutter run --release` works.
-            signingConfig = signingConfigs.getByName("debug")
+            signingConfig = signingConfigs.getByName("unimealTest")
         }
     }
 }

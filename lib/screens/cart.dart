@@ -133,11 +133,14 @@ class _Summary extends StatelessWidget {
                 Text(money(app.cartTotal), style: h1.copyWith(fontSize: 36)),
               ]),
             ),
+            // Fixed width: a Stack of only positioned children has no intrinsic
+            // size and broke the layout of this card inside the Row.
             SizedBox(
-                height: 70,
+                width: 96,
+                height: 72,
                 child: Stack(children: [
-                  Positioned(right: 36, child: CupArt(const Color(0xFFD97B3D), size: 40, tilt: .3)),
-                  Positioned(right: 0, child: CupArt(const Color(0xFF2E86DE), size: 46, tilt: -.1)),
+                  PositionedDirectional(end: 36, bottom: 0, child: CupArt(const Color(0xFFD97B3D), size: 40, tilt: .3)),
+                  PositionedDirectional(end: 0, bottom: 0, child: CupArt(const Color(0xFF2E86DE), size: 46, tilt: -.1)),
                 ])),
           ]),
         ]),

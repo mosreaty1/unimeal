@@ -3,6 +3,13 @@ import 'package:firebase_core/firebase_core.dart';
 /// Android app config for Firebase project `unimeal-d2940`
 /// (from google-services.json). Replace with 'YOUR_…' placeholders to fall
 /// back to the built-in offline demo data.
+/// Google sign-in. Paste the **Web client ID** from Firebase console →
+/// Authentication → Sign-in method → Google → Web SDK configuration.
+class GoogleConfig {
+  static const webClientId = 'YOUR_WEB_CLIENT_ID.apps.googleusercontent.com';
+  static bool get configured => !webClientId.startsWith('YOUR_');
+}
+
 class FirebaseConfig {
   static const apiKey = 'AIzaSyD8tv8-JmcPIGaA2-SWN50oeiCQzNZeaws';
   static const appId = '1:510784715836:android:8c8994bc4e9a110050d739';

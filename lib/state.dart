@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'dart:typed_data';
 
 import 'package:geolocator/geolocator.dart';
+import 'google_auth.dart';
 import 'i18n.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -98,6 +99,7 @@ class AppState extends ChangeNotifier {
     uni = null;
     cart.clear();
     await _p!.remove('user');
+    await GoogleAuth.signOut();
     notifyListeners();
   }
 

@@ -20,6 +20,7 @@ abstract class Repo {
   Future<String> sendOtp(String email);
   Future<bool> verifyOtp(String email, String code);
   Future<void> saveUser(AppUser u);
+  Future<AppUser?> getUser(String id);
   Future<AppOrder> placeOrder(AppOrder o);
   Stream<List<AppOrder>> ordersForUser(String userId);
   Stream<List<AppOrder>> ordersForUniversity(String uniId);
@@ -57,8 +58,11 @@ class DemoRepo implements Repo {
   Future<bool> verifyOtp(String email, String code) async =>
       _otps[email.toLowerCase()] == code;
 
+  final _users = <String, AppUser>{};
   @override
-  Future<void> saveUser(AppUser u) async {}
+  Future<void> saveUser(AppUser u) async => _users[u.id] = u;
+  @override
+  Future<AppUser?> getUser(String id) async => _users[id];
 
   @override
   Future<AppOrder> placeOrder(AppOrder o) async {
@@ -188,6 +192,13 @@ class FirestoreRepo implements Repo {
   @override
   Future<void> saveUser(AppUser u) =>
       _db.collection('users').doc(u.id).set(u.toMap());
+
+  @override
+  Future<AppUser?> getUser(String id) async {
+    final d = await _db.collection('users').doc(id).get();
+    final m = d.data();
+    return m == null ? null : AppUser.fromMap(d.id, m);
+  }
 
   @override
   Future<AppOrder> placeOrder(AppOrder o) async {

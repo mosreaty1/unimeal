@@ -99,7 +99,7 @@ class _SwipeButtonState extends State<SwipeButton> {
           borderRadius: BorderRadius.circular(40),
           border: Border.all(color: C.line),
         ),
-        child: Stack(alignment: Alignment.centerLeft, children: [
+        child: Stack(alignment: AlignmentDirectional.centerStart, children: [
           Positioned.fill(
             child: Row(children: [
               const SizedBox(width: thumbW),
@@ -107,17 +107,18 @@ class _SwipeButtonState extends State<SwipeButton> {
                   child: Center(
                       child: Text(widget.label,
                           style: body.copyWith(fontSize: 17, fontWeight: FontWeight.w600)))),
-              const Padding(
-                padding: EdgeInsets.only(right: 16),
-                child: Text('›››', style: TextStyle(fontSize: 22, color: C.muted, letterSpacing: -2)),
+              Padding(
+                padding: const EdgeInsetsDirectional.only(end: 16),
+                child: Text(isRtl(context) ? '‹‹‹' : '›››',
+                    style: const TextStyle(fontSize: 22, color: C.muted, letterSpacing: -2)),
               ),
             ]),
           ),
-          Positioned(
-            left: dx,
+          PositionedDirectional(
+            start: dx,
             child: GestureDetector(
-              onHorizontalDragUpdate: (d) =>
-                  setState(() => dx = (dx + d.delta.dx).clamp(0.0, maxDx)),
+              onHorizontalDragUpdate: (d) => setState(() =>
+                  dx = (dx + d.delta.dx * (isRtl(context) ? -1 : 1)).clamp(0.0, maxDx)),
               onHorizontalDragEnd: (_) {
                 final done = dx > maxDx * .7;
                 setState(() => dx = 0);

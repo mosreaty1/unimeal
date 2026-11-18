@@ -2,6 +2,8 @@ import 'package:material_ui/material_ui.dart' hide Text;
 
 import '../i18n.dart';
 
+import '../google_auth.dart';
+import '../firebase_options.dart';
 import '../models.dart';
 import '../state.dart';
 import '../theme.dart';
@@ -98,8 +100,12 @@ class WelcomeScreen extends StatelessWidget {
   }
 }
 
+String userIdFor(String email) => email.replaceAll(RegExp(r'[^a-z0-9]'), '_');
+
 class SignUpScreen extends StatefulWidget {
-  const SignUpScreen({super.key});
+  /// Set when the student came from "Continue with Google" (email already verified).
+  final String? gName, gEmail;
+  const SignUpScreen({super.key, this.gName, this.gEmail});
   @override
   State<SignUpScreen> createState() => _SignUpScreenState();
 }
@@ -115,7 +121,34 @@ class _SignUpScreenState extends State<SignUpScreen> {
   @override
   void initState() {
     super.initState();
+    if (widget.gEmail != null) {
+      name.text = widget.gName ?? '';
+      email.text = widget.gEmail!;
+    }
     app.repo.universities().then((v) => mounted ? setState(() => unis = v.where((u) => u.active).toList()) : null);
+  }
+
+  Future<void> _google() async {
+    if (!GoogleConfig.configured) {
+      return toast(context, tr('Google sign-in is not set up yet'));
+    }
+    setState(() => busy = true);
+    try {
+      final g = await GoogleAuth.signIn();
+      final existing = await app.repo.getUser(userIdFor(g.email));
+      if (!mounted) return;
+      if (existing != null) {
+        await app.signIn(existing);
+        if (mounted) Navigator.of(context).popUntil((r) => r.isFirst);
+        return;
+      }
+      await Navigator.push(
+          context,
+          MaterialPageRoute(builder: (_) => SignUpScreen(gName: g.name, gEmail: g.email)));
+    } catch (_) {
+      if (mounted) toast(context, 'Google sign-in was cancelled or failed');
+    }
+    if (mounted) setState(() => busy = false);
   }
 
   Future<void> _pickUni() async {
@@ -149,6 +182,13 @@ class _SignUpScreenState extends State<SignUpScreen> {
     if (!RegExp(r'^\+?[0-9]{8,15}$').hasMatch(p)) return toast(context, 'Enter a valid phone number');
     if (uni == null) return toast(context, 'Choose your university');
     if (!RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$').hasMatch(e)) return toast(context, 'Enter a valid email');
+    if (widget.gEmail != null) {
+      // Google already verified this email: no code needed.
+      setState(() => busy = true);
+      await app.signIn(AppUser(userIdFor(e), n, p, e, uni!.id));
+      if (mounted) Navigator.of(context).popUntil((r) => r.isFirst);
+      return;
+    }
     setState(() => busy = true);
     try {
       final code = await app.repo.sendOtp(e);
@@ -157,7 +197,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
           context,
           MaterialPageRoute(
               builder: (_) => OtpScreen(
-                  user: AppUser(e.replaceAll(RegExp(r'[^a-z0-9]'), '_'), n, p, e, uni!.id),
+                  user: AppUser(userIdFor(e), n, p, e, uni!.id),
                   demoCode: code)));
     } catch (err) {
       if (mounted) toast(context, 'Could not send the code. Check your connection.');
@@ -176,7 +216,27 @@ class _SignUpScreenState extends State<SignUpScreen> {
             const Text('Create your\nstudent account', style: h1),
             const SizedBox(height: 8),
             const Text('Cafeterias are shown only for your own university.', style: small),
-            const SizedBox(height: 24),
+            const SizedBox(height: 20),
+            if (widget.gEmail == null) ...[
+              GestureDetector(
+                onTap: busy ? null : _google,
+                child: Container(
+                  height: 58,
+                  decoration: BoxDecoration(
+                      color: Colors.white, borderRadius: BorderRadius.circular(40), border: Border.all(color: C.line)),
+                  child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
+                    const Text('G',
+                        style: TextStyle(fontSize: 24, fontWeight: FontWeight.w900, color: Color(0xFF4285F4))),
+                    const SizedBox(width: 12),
+                    const Text('Continue with Google', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700)),
+                  ]),
+                ),
+              ),
+              const SizedBox(height: 14),
+              const Center(child: Text('or sign up with email', style: small)),
+              const SizedBox(height: 14),
+            ] else
+              const SizedBox(height: 4),
             TextField(controller: name, textCapitalization: TextCapitalization.words,
                 decoration: InputDecoration(hintText: tr('Full name'), prefixIcon: Icon(Icons.person_outline))),
             const SizedBox(height: 12),
@@ -200,12 +260,12 @@ class _SignUpScreenState extends State<SignUpScreen> {
               ),
             ),
             const SizedBox(height: 12),
-            TextField(controller: email, keyboardType: TextInputType.emailAddress,
+            TextField(controller: email, enabled: widget.gEmail == null, keyboardType: TextInputType.emailAddress,
                 decoration: InputDecoration(
                     hintText: tr('Email (Gmail or any email)'),
                     prefixIcon: const Icon(Icons.mail_outline))),
             const SizedBox(height: 28),
-            SwipeButton(label: 'Send code', busy: busy, onDone: _submit),
+            SwipeButton(label: widget.gEmail == null ? 'Send code' : 'Continue', busy: busy, onDone: _submit),
           ]),
         ),
       ),
