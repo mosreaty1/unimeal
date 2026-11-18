@@ -72,9 +72,11 @@ class _CartRow extends StatelessWidget {
           Container(
             width: 66, height: 66,
             decoration: BoxDecoration(shape: BoxShape.circle, color: pastel(l.item.tint)),
-            child: Center(child: l.item.isDrink
-                ? CupArt(l.item.tint, size: 34)
-                : Text(l.item.emoji, style: const TextStyle(fontSize: 32))),
+            child: itemImageBytes(l.item) != null
+                ? ClipOval(child: Image.memory(itemImageBytes(l.item)!, fit: BoxFit.cover, width: 66, height: 66))
+                : Center(child: l.item.isDrink
+                    ? CupArt(l.item.tint, size: 34)
+                    : Text(l.item.emoji, style: const TextStyle(fontSize: 32))),
           ),
           const SizedBox(width: 14),
           Expanded(

@@ -30,7 +30,7 @@ const T = {
     building: "Location (English)", buildingAr: "Location (Arabic)", opens: "Opens (HH:MM)", closes: "Closes (HH:MM)",
     rating: "Rating", color: "Color", desc: "Description (English)", descAr: "Description (Arabic)",
     category: "Category", kind: "Type", drink: "Drink (cup)", food: "Food", emoji: "Emoji (food)", price: "Price",
-    kcal: "Calories", hours: "Hours", available: "Available", phone: "Phone", id: "ID",
+    kcal: "Calories", hours: "Hours", image: "Product photo", upload: "Upload photo", removeImg: "Remove photo", imgHint: "Square photos look best. Images are resized automatically.", imgBad: "Please choose an image file", available: "Available", phone: "Phone", id: "ID",
     placed: "Placed", preparing: "Preparing", ready: "Ready", picked_up: "Picked up",
     Coffee: "Coffee", Cold: "Cold", Tea: "Tea", Bites: "Bites", Sweet: "Sweet",
     confirmDelete: "Delete this record permanently?", saved: "Saved", deleted: "Deleted", failed: "Something went wrong",
@@ -59,7 +59,7 @@ const T = {
     building: "الموقع (إنجليزي)", buildingAr: "الموقع (عربي)", opens: "يفتح (س:د)", closes: "يغلق (س:د)",
     rating: "التقييم", color: "اللون", desc: "الوصف (إنجليزي)", descAr: "الوصف (عربي)",
     category: "التصنيف", kind: "النوع", drink: "مشروب (كوب)", food: "أكل", emoji: "إيموجي (للأكل)", price: "السعر",
-    kcal: "السعرات", hours: "ساعات العمل", available: "متاح", phone: "الهاتف", id: "المعرّف",
+    kcal: "السعرات", hours: "ساعات العمل", image: "صورة المنتج", upload: "رفع صورة", removeImg: "حذف الصورة", imgHint: "الصور المربعة تظهر أفضل. يتم تصغير الصورة تلقائياً.", imgBad: "من فضلك اختر ملف صورة", available: "متاح", phone: "الهاتف", id: "المعرّف",
     placed: "تم الطلب", preparing: "قيد التحضير", ready: "جاهز", picked_up: "تم الاستلام",
     Coffee: "قهوة", Cold: "بارد", Tea: "شاي", Bites: "وجبات خفيفة", Sweet: "حلويات",
     confirmDelete: "حذف هذا السجل نهائياً؟", saved: "تم الحفظ", deleted: "تم الحذف", failed: "حدث خطأ ما",
@@ -298,7 +298,7 @@ const views = {
     <div class="tbl-wrap"><table>
       <thead><tr><th>${t("name")}</th><th>${t("cafeteria")}</th><th>${t("category")}</th><th>${t("price")}</th><th>${t("available")}</th><th></th></tr></thead>
       <tbody>${rows.map((r) => `<tr>
-        <td><span class="swatch" style="background:${hex(r.color)}"></span> ${esc(r.emoji || "")} <b>${esc(nm(r))}</b></td>
+        <td>${r.image ? `<img class="thumb" src="${esc(r.image)}" alt="">` : `<span class="swatch" style="background:${hex(r.color)}"></span> ${esc(r.emoji || "")}`} <b>${esc(nm(r))}</b></td>
         <td>${esc(nm(cafeOf(r.cafeteriaId)) || r.cafeteriaId)}</td>
         <td>${t(r.category)}</td><td>${money(r.price)}</td><td>${onoff(r.available !== false)}</td>
         <td><div class="actions"><button class="btn light sm" data-edit="items:${esc(r.id)}">${t("edit")}</button><button class="btn bad sm" data-del="items:${esc(r.id)}">${t("delete")}</button></div></td>
@@ -368,7 +368,7 @@ const spec = {
     fields: [
       ["cafeteriaId", "cafe", "cafeteria"], ["name", "text"], ["nameAr", "text"],
       ["desc", "area"], ["descAr", "area"], ["category", "cat"], ["kind", "kind"], ["emoji", "text"],
-      ["price", "number"], ["kcal", "number"], ["rating", "number"], ["color", "color"], ["available", "check"],
+      ["image", "image"], ["price", "number"], ["kcal", "number"], ["rating", "number"], ["color", "color"], ["available", "check"],
     ],
     defaults: { category: "Coffee", kind: "cup", price: 5, kcal: 100, rating: 4.5, color: 0xff2e86de, available: true },
   },
@@ -382,6 +382,12 @@ function fieldHtml([key, type, label], val) {
   else if (type === "number") inner = `<input ${name} type="number" step="any" value="${esc(val ?? "")}">`;
   else if (type === "area") inner = `<textarea ${name} rows="2">${esc(val ?? "")}</textarea>`;
   else if (type === "check") return `<div class="field"><label style="display:flex;gap:10px;align-items:center;font-size:14px;color:var(--ink)"><input ${name} type="checkbox" ${val !== false ? "checked" : ""}>${l}</label></div>`;
+  else if (type === "image") return `<div class="field" style="grid-column:1/-1"><label>${l}</label>
+    <div class="imgbox"><div class="imgprev">${val ? `<img src="${esc(val)}" alt="">` : "🖼"}</div>
+    <div style="flex:1;min-width:0"><input type="hidden" name="image" value="${esc(val || "")}">
+      <input type="file" accept="image/*" data-imgfile style="padding:9px">
+      <div style="font-size:12px;color:var(--muted);margin:6px 4px">${t("imgHint")}</div>
+      <button type="button" class="btn light sm" data-imgrm>${t("removeImg")}</button></div></div></div>`;
   else if (type === "color") inner = `<input ${name} type="color" value="${hex(val ?? 0xff2e86de)}">`;
   else if (type === "time") inner = `<input ${name} type="time" value="${hm(val ?? 480)}">`;
   else if (type === "uni") inner = `<select ${name}>${data.universities.map((u) => `<option value="${esc(u.id)}" ${val === u.id ? "selected" : ""}>${esc(nm(u))}</option>`).join("")}</select>`;
@@ -389,6 +395,25 @@ function fieldHtml([key, type, label], val) {
   else if (type === "cat") inner = `<select ${name}>${CATS.map((c) => `<option value="${c}" ${val === c ? "selected" : ""}>${t(c)}</option>`).join("")}</select>`;
   else if (type === "kind") inner = `<select ${name}><option value="cup" ${val === "cup" ? "selected" : ""}>${t("drink")}</option><option value="food" ${val === "food" ? "selected" : ""}>${t("food")}</option></select>`;
   return `<div class="field"><label>${l}</label>${inner}</div>`;
+}
+
+function compressImage(file, max = 560, quality = 0.82) {
+  return new Promise((resolve, reject) => {
+    const img = new Image();
+    const url = URL.createObjectURL(file);
+    img.onload = () => {
+      const k = Math.min(1, max / Math.max(img.width, img.height));
+      const c = document.createElement("canvas");
+      c.width = Math.round(img.width * k); c.height = Math.round(img.height * k);
+      c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+      URL.revokeObjectURL(url);
+      let out = c.toDataURL("image/webp", quality);
+      if (!out.startsWith("data:image/webp")) out = c.toDataURL("image/jpeg", quality);
+      resolve(out);
+    };
+    img.onerror = () => { URL.revokeObjectURL(url); reject(new Error("bad image")); };
+    img.src = url;
+  });
 }
 
 function openForm(coll, rec) {
@@ -403,7 +428,17 @@ function openForm(coll, rec) {
     <div class="foot"><button type="button" class="btn light" data-x>${t("cancel")}</button><button class="btn" type="submit">${t("save")}</button></div></form>`;
   document.body.append(bg);
   bg.onclick = (e) => { if (e.target === bg || e.target.dataset.x !== undefined) bg.remove(); };
-  bg.querySelector("form").onsubmit = async (e) => {
+  const form = bg.querySelector("form");
+  const setPrev = (v) => { const p = form.querySelector(".imgprev"); if (p) p.innerHTML = v ? `<img src="${esc(v)}" alt="">` : "🖼"; };
+  form.querySelector("[data-imgfile]")?.addEventListener("change", async (e) => {
+    const f = e.target.files[0];
+    if (!f) return;
+    if (!f.type.startsWith("image/")) { toast(t("imgBad"), true); return; }
+    try { const d = await compressImage(f); form.elements.image.value = d; setPrev(d); }
+    catch { toast(t("imgBad"), true); }
+  });
+  form.querySelector("[data-imgrm]")?.addEventListener("click", () => { form.elements.image.value = ""; setPrev(""); const i = form.querySelector("[data-imgfile]"); if (i) i.value = ""; });
+  form.onsubmit = async (e) => {
     e.preventDefault();
     const f = new FormData(e.target);
     const out = {};

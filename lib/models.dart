@@ -98,9 +98,11 @@ class MenuItem {
   final int color, kcal;
   final String nameAr, descAr;
   final bool available;
+  /// Optional product photo as a data URL (uploaded from the dashboard).
+  final String image;
   const MenuItem(this.id, this.cafeId, this.name, this.desc, this.category,
       this.kind, this.emoji, this.price, this.rating, this.color, this.kcal,
-      {this.nameAr = '', this.descAr = '', this.available = true});
+      {this.nameAr = '', this.descAr = '', this.available = true, this.image = ''});
   String get title => loc(name, nameAr);
   String get descTitle => loc(desc, descAr);
 
@@ -121,6 +123,7 @@ class MenuItem {
         'nameAr': nameAr,
         'descAr': descAr,
         'available': available,
+        'image': image,
       };
   factory MenuItem.fromMap(String id, Map<String, dynamic> m) => MenuItem(
       id,
@@ -136,7 +139,8 @@ class MenuItem {
       m['kcal'] ?? 0,
       nameAr: m['nameAr'] ?? '',
       descAr: m['descAr'] ?? '',
-      available: m['available'] ?? true);
+      available: m['available'] ?? true,
+      image: m['image'] ?? '');
 }
 
 const sizeLabels = ['S', 'M', 'L', 'XL'];

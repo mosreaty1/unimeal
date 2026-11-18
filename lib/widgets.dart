@@ -1,5 +1,8 @@
 import 'dart:math' as math;
 
+import 'dart:convert';
+import 'dart:typed_data';
+
 import 'package:material_ui/material_ui.dart' hide Text;
 import 'package:material_ui/material_ui.dart' as m show Text;
 
@@ -312,22 +315,48 @@ class _CupPainter extends CustomPainter {
   bool shouldRepaint(covariant _CupPainter old) => old.color != color;
 }
 
-/// Product art: cup for drinks, big emoji for food.
+final _imgCache = <String, Uint8List?>{};
+Uint8List? itemImageBytes(MenuItem item) {
+  if (item.image.isEmpty) return null;
+  return _imgCache.putIfAbsent('${item.id}:${item.image.length}', () {
+    try {
+      final i = item.image.indexOf(',');
+      return base64Decode(i >= 0 ? item.image.substring(i + 1) : item.image);
+    } catch (_) {
+      return null;
+    }
+  });
+}
+
+/// Product art: uploaded photo if present, else cup for drinks / emoji for food.
 class ItemArt extends StatelessWidget {
   final MenuItem item;
   final double size;
   final double tilt;
   const ItemArt(this.item, {super.key, this.size = 100, this.tilt = -0.12});
   @override
-  Widget build(BuildContext context) => item.isDrink
-      ? CupArt(item.tint, size: size, tilt: tilt)
-      : SizedBox(
-          width: size,
-          height: size * 1.1,
-          child: Center(
-              child: Transform.rotate(
-                  angle: tilt,
-                  child: Text(item.emoji, style: TextStyle(fontSize: size * .72)))));
+  Widget build(BuildContext context) {
+    final bytes = itemImageBytes(item);
+    if (bytes != null) {
+      return SizedBox(
+        width: size * 1.05,
+        height: size * 1.05,
+        child: ClipRRect(
+          borderRadius: BorderRadius.circular(size * .22),
+          child: Image.memory(bytes, fit: BoxFit.cover, gaplessPlayback: true),
+        ),
+      );
+    }
+    return item.isDrink
+        ? CupArt(item.tint, size: size, tilt: tilt)
+        : SizedBox(
+            width: size,
+            height: size * 1.1,
+            child: Center(
+                child: Transform.rotate(
+                    angle: tilt,
+                    child: Text(item.emoji, style: TextStyle(fontSize: size * .72)))));
+  }
 }
 
 Color pastel(Color c) => Color.lerp(c, Colors.white, .78)!;
