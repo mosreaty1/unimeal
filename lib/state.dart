@@ -1,6 +1,7 @@
 import 'dart:convert';
 
 import 'package:geolocator/geolocator.dart';
+import 'i18n.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -25,6 +26,7 @@ class AppState extends ChangeNotifier {
     repo = r;
     _p = await SharedPreferences.getInstance();
     favorites.addAll(_p!.getStringList('fav') ?? []);
+    uiLang = _p!.getString('lang') ?? 'ar';
     final u = _p!.getString('user');
     if (u != null) {
       final m = jsonDecode(u) as Map<String, dynamic>;
@@ -36,9 +38,10 @@ class AppState extends ChangeNotifier {
   Future<void> loadUniversity(String id) async {
     final list = await repo.universities();
     uni = list.firstWhere((x) => x.id == id, orElse: () => seed.universities.first);
-    cafes = await repo.cafeterias(uni!.id);
+    cafes = (await repo.cafeterias(uni!.id)).where((c) => c.active).toList();
+    _items.clear();
     for (final c in cafes) {
-      _items[c.id] = await repo.items(c.id);
+      _items[c.id] = (await repo.items(c.id)).where((i) => i.available).toList();
     }
     notifyListeners();
   }
@@ -64,6 +67,14 @@ class AppState extends ChangeNotifier {
     uni = null;
     cart.clear();
     await _p!.remove('user');
+    notifyListeners();
+  }
+
+  // ---- language
+  bool get isArabic => uiLang == 'ar';
+  Future<void> setLang(String code) async {
+    uiLang = code;
+    await _p?.setString('lang', code);
     notifyListeners();
   }
 
@@ -111,21 +122,23 @@ class AppState extends ChangeNotifier {
       }
       if (perm == LocationPermission.denied ||
           perm == LocationPermission.deniedForever) {
-        return (ok: false, msg: 'Location permission is required to verify you are on campus.', meters: null);
+        return (ok: false, msg: tr('Location permission is required to verify you are on campus.'), meters: null);
       }
       if (!await Geolocator.isLocationServiceEnabled()) {
-        return (ok: false, msg: 'Please turn on location services.', meters: null);
+        return (ok: false, msg: tr('Please turn on location services.'), meters: null);
       }
       final p = await Geolocator.getCurrentPosition(
           locationSettings: const LocationSettings(accuracy: LocationAccuracy.high));
       final d = Geolocator.distanceBetween(p.latitude, p.longitude, uni!.lat, uni!.lng);
       return d <= uni!.radius
-          ? (ok: true, msg: 'You are on campus.', meters: d)
-          : (ok: false, msg: 'You are ${(d / 1000).toStringAsFixed(1)} km from ${uni!.name}.', meters: d);
+          ? (ok: true, msg: tr('You are on campus.'), meters: d)
+          : (ok: false, msg: trf('You are {0} km from {1}.', [(d / 1000).toStringAsFixed(1), uni!.title]), meters: d);
     } catch (e) {
-      return (ok: false, msg: 'Could not read your location.', meters: null);
+      return (ok: false, msg: tr('Could not read your location.'), meters: null);
     }
   }
 }
 
 final app = AppState();
+
+String cafeLabel(AppOrder o) => app.cafeById(o.cafeId)?.title ?? o.cafeName;

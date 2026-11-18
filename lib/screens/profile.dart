@@ -1,4 +1,6 @@
-import 'package:material_ui/material_ui.dart';
+import 'package:material_ui/material_ui.dart' hide Text;
+
+import '../i18n.dart';
 import 'package:mobile_scanner/mobile_scanner.dart';
 
 import '../models.dart';
@@ -27,12 +29,14 @@ class ProfileScreen extends StatelessWidget {
         ),
         const SizedBox(height: 12),
         Center(child: Text(u.name, style: h2)),
-        Center(child: Text(app.uni?.name ?? '', style: small)),
+        Center(child: Text(app.uni?.title ?? '', style: small)),
         const SizedBox(height: 22),
-        _Row(Icons.mail_outline, 'University email', u.email),
-        _Row(Icons.phone_outlined, 'Phone', u.phone),
-        _Row(Icons.school_outlined, 'University', app.uni?.name ?? ''),
-        _Row(Icons.cloud_outlined, 'Data source', app.repo.mode),
+        _Row(Icons.mail_outline, tr('University email'), u.email),
+        _Row(Icons.phone_outlined, tr('Phone'), u.phone),
+        _Row(Icons.school_outlined, tr('University'), app.uni?.title ?? ''),
+        _Row(Icons.cloud_outlined, tr('Data source'), tr(app.repo.mode)),
+        _Row(Icons.language, tr('Language'), app.isArabic ? 'العربية' : 'English'),
+        const Align(alignment: AlignmentDirectional.centerStart, child: LangToggle()),
         const SizedBox(height: 14),
         GestureDetector(
           onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const StaffScreen())),
@@ -111,9 +115,9 @@ class StaffScreen extends StatelessWidget {
             Expanded(child: Text('#${o.code} · ${o.userName}', style: h2)),
             Text(money(o.total), style: h3),
           ]),
-          Text('${o.cafeName} · pickup ${fmtTime(o.pickupAt)} · ${o.payment}', style: small),
+          Text('${cafeLabel(o)} · ${fmtTime(o.pickupAt)} · ${tr(o.payment)}', style: small),
           const Divider(height: 24),
-          for (final l in o.lines) Text('${l.qty} × ${l.name} (${l.sizeText})', style: body),
+          for (final l in o.lines) Text('${l.qty} × ${l.title} (${l.sizeText})', style: body),
           const SizedBox(height: 18),
           Wrap(spacing: 10, runSpacing: 10, children: [
             for (final s in statuses.skip(1))
@@ -154,7 +158,7 @@ class StaffScreen extends StatelessWidget {
                                 Expanded(
                                   child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                                     Text('#${o.code} · ${o.userName}', style: h3.copyWith(fontSize: 16)),
-                                    Text('${o.cafeName} · ${fmtTime(o.pickupAt)} · ${money(o.total)}', style: small),
+                                    Text('${cafeLabel(o)} · ${fmtTime(o.pickupAt)} · ${money(o.total)}', style: small),
                                   ]),
                                 ),
                                 Container(

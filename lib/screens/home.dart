@@ -1,4 +1,6 @@
-import 'package:material_ui/material_ui.dart';
+import 'package:material_ui/material_ui.dart' hide Text;
+
+import '../i18n.dart';
 
 import '../models.dart';
 import '../seed.dart' as seed;
@@ -57,7 +59,7 @@ class _HomeScreenState extends State<HomeScreen> {
     final u = app.user!;
     final items = app.allItems.where((i) {
       if (cat != 'All' && i.category != cat) return false;
-      if (q.isNotEmpty && !i.name.toLowerCase().contains(q.toLowerCase())) return false;
+      if (q.isNotEmpty && !(i.name + i.nameAr).toLowerCase().contains(q.toLowerCase())) return false;
       return true;
     }).toList();
     // Show every distinct product once on the home grid (cheapest cafeteria first).
@@ -71,7 +73,7 @@ class _HomeScreenState extends State<HomeScreen> {
       child: ListView(padding: const EdgeInsets.fromLTRB(20, 14, 20, 130), children: [
         Row(children: [
           Expanded(
-              child: Text('Hello,\n${u.name}', style: h2.copyWith(fontWeight: FontWeight.w500, fontSize: 25))),
+              child: Text('${tr('Hello,')}\n${u.name}', style: h2.copyWith(fontWeight: FontWeight.w500, fontSize: 25))),
           Container(
             width: 52, height: 52,
             decoration: BoxDecoration(shape: BoxShape.circle, border: Border.all(color: C.line)),
@@ -88,7 +90,7 @@ class _HomeScreenState extends State<HomeScreen> {
         Row(children: [
           const Icon(Icons.school_outlined, size: 17, color: C.muted),
           const SizedBox(width: 6),
-          Flexible(child: Text(app.uni?.name ?? '', style: small.copyWith(fontSize: 13.5), overflow: TextOverflow.ellipsis)),
+          Flexible(child: Text(app.uni?.title ?? '', style: small.copyWith(fontSize: 13.5), overflow: TextOverflow.ellipsis)),
           const SizedBox(width: 10),
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
@@ -106,7 +108,7 @@ class _HomeScreenState extends State<HomeScreen> {
         const SizedBox(height: 16),
         TextField(
           onChanged: (v) => setState(() => q = v),
-          decoration: const InputDecoration(hintText: 'Search drinks & food…', prefixIcon: Icon(Icons.search)),
+          decoration: InputDecoration(hintText: tr('Search drinks & food…'), prefixIcon: Icon(Icons.search)),
         ),
         const SizedBox(height: 14),
         SizedBox(
@@ -134,7 +136,7 @@ class _HomeScreenState extends State<HomeScreen> {
         const SizedBox(height: 22),
         Row(children: [
           Expanded(child: Text('Popular on campus', style: h3)),
-          Text('${unique.length} items', style: small),
+          Text(trf('{0} items', [unique.length]), style: small),
         ]),
         const SizedBox(height: 12),
         if (unique.isEmpty)
@@ -166,14 +168,14 @@ class CafeCard extends StatelessWidget {
           Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             SizedBox(
                 width: 150,
-                child: Text(c.name.replaceFirst(' ', '\n'), style: h2.copyWith(fontSize: 26))),
+                child: Text(c.title.replaceFirst(' ', '\n'), style: h2.copyWith(fontSize: 26))),
             const SizedBox(height: 8),
             RatingChip(c.rating),
             const SizedBox(height: 10),
             Row(children: [
               const Icon(Icons.place_outlined, size: 15),
               const SizedBox(width: 4),
-              Expanded(child: Text(c.building, style: const TextStyle(fontSize: 12.5), overflow: TextOverflow.ellipsis)),
+              Expanded(child: Text(c.buildingTitle, style: const TextStyle(fontSize: 12.5), overflow: TextOverflow.ellipsis)),
             ]),
             const SizedBox(height: 4),
             Row(children: [
@@ -221,13 +223,13 @@ class _CafeMenuScreenState extends State<CafeMenuScreen> {
     return Scaffold(
       body: SafeArea(
         child: Column(children: [
-          PageHeader(widget.cafe.name),
+          PageHeader(widget.cafe.title),
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 20),
             child: Row(children: [
               const Icon(Icons.place_outlined, size: 16, color: C.muted),
               const SizedBox(width: 4),
-              Expanded(child: Text('${widget.cafe.building} · ${widget.cafe.hours}', style: small)),
+              Expanded(child: Text('${widget.cafe.buildingTitle} · ${widget.cafe.hours}', style: small)),
               Text(widget.cafe.isOpen ? 'Open' : 'Closed',
                   style: TextStyle(fontWeight: FontWeight.w700, color: widget.cafe.isOpen ? C.good : Colors.redAccent)),
             ]),
@@ -250,7 +252,7 @@ class _CafeMenuScreenState extends State<CafeMenuScreen> {
                     padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 16),
                     decoration: BoxDecoration(color: C.surface, borderRadius: BorderRadius.circular(24)),
                     child: Row(children: [
-                      Expanded(child: Text('${items.length} items', style: body)),
+                      Expanded(child: Text(trf('{0} items', [items.length]), style: body)),
                       const Icon(Icons.tune, size: 20),
                     ]),
                   )),

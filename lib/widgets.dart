@@ -1,8 +1,12 @@
 import 'dart:math' as math;
 
-import 'package:material_ui/material_ui.dart';
+import 'package:material_ui/material_ui.dart' hide Text;
+import 'package:material_ui/material_ui.dart' as m show Text;
+
+import 'i18n.dart';
 
 import 'models.dart';
+import 'state.dart';
 import 'theme.dart';
 
 /// Soft sky-blue gradient used behind the welcome / auth screens.
@@ -420,12 +424,13 @@ String money(double v) => '\$${v.toStringAsFixed(2)}';
 
 String fmtTime(DateTime t) {
   final h = t.hour % 12 == 0 ? 12 : t.hour % 12;
-  return '$h:${t.minute.toString().padLeft(2, '0')} ${t.hour < 12 ? 'AM' : 'PM'}';
+  final sfx = uiLang == 'ar' ? (t.hour < 12 ? 'ص' : 'م') : (t.hour < 12 ? 'AM' : 'PM');
+  return '$h:${t.minute.toString().padLeft(2, '0')} $sfx';
 }
 
 String fmtDay(DateTime t) {
   final n = DateTime.now();
-  if (t.year == n.year && t.month == n.month && t.day == n.day) return 'Today';
+  if (t.year == n.year && t.month == n.month && t.day == n.day) return tr('Today');
   return '${t.day}/${t.month}';
 }
 
@@ -441,3 +446,32 @@ void toast(BuildContext c, String msg) {
 }
 
 double deg(double d) => d * math.pi / 180;
+
+/// Two-option language switch (العربية / English).
+class LangToggle extends StatelessWidget {
+  const LangToggle({super.key});
+  @override
+  Widget build(BuildContext context) {
+    Widget opt(String code, String label) {
+      final on = uiLang == code;
+      return GestureDetector(
+        onTap: () => app.setLang(code),
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 160),
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 9),
+          decoration: BoxDecoration(
+              color: on ? C.ink : Colors.white.withValues(alpha: .7),
+              borderRadius: BorderRadius.circular(30)),
+          child: m.Text(label,
+              style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: on ? Colors.white : C.ink)),
+        ),
+      );
+    }
+
+    return Row(mainAxisSize: MainAxisSize.min, children: [
+      opt('ar', 'العربية'),
+      const SizedBox(width: 6),
+      opt('en', 'English'),
+    ]);
+  }
+}

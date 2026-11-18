@@ -111,8 +111,12 @@ class FirestoreRepo implements Repo {
   Future<void> _seed() async {
     if (_seeded) return;
     _seeded = true;
-    final probe = await _db.collection('universities').limit(1).get();
-    if (probe.docs.isNotEmpty) return;
+    try {
+      final probe = await _db.collection('universities').limit(1).get();
+      if (probe.docs.isNotEmpty) return;
+    } catch (_) {
+      return;
+    }
     final b = _db.batch();
     for (final u in seed.universities) {
       b.set(_db.collection('universities').doc(u.id), u.toMap());
@@ -123,7 +127,11 @@ class FirestoreRepo implements Repo {
         b.set(_db.collection('items').doc(i.id), i.toMap());
       }
     }
-    await b.commit();
+    try {
+      await b.commit();
+    } catch (_) {
+      // Catalog writes may be admin-only; the dashboard can load demo data.
+    }
   }
 
   @override

@@ -1,4 +1,6 @@
-import 'package:material_ui/material_ui.dart';
+import 'package:material_ui/material_ui.dart' hide Text;
+
+import '../i18n.dart';
 
 import '../models.dart';
 import '../state.dart';
@@ -38,7 +40,7 @@ class CartScreen extends StatelessWidget {
                         if (cafe != null)
                           Padding(
                             padding: const EdgeInsets.only(left: 4, bottom: 10),
-                            child: Text('${cafe.name} · ${cafe.building}',
+                            child: Text('${cafe.title} · ${cafe.buildingTitle}',
                                 style: const TextStyle(color: Colors.white60, fontSize: 13)),
                           ),
                         for (final l in app.cart) _CartRow(l),
@@ -77,7 +79,7 @@ class _CartRow extends StatelessWidget {
           const SizedBox(width: 14),
           Expanded(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text(l.item.name, style: const TextStyle(color: Colors.white, fontSize: 17, fontWeight: FontWeight.w600)),
+              Text(l.item.title, style: const TextStyle(color: Colors.white, fontSize: 17, fontWeight: FontWeight.w600)),
               Text(l.note.isEmpty ? l.sizeText : '${l.sizeText} · ${l.note}',
                   maxLines: 1, overflow: TextOverflow.ellipsis,
                   style: const TextStyle(color: Colors.white60, fontSize: 12.5)),
@@ -178,7 +180,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(28)),
           icon: const Icon(Icons.location_off_outlined, size: 36, color: C.warn),
           title: const Text('You need to be on campus'),
-          content: Text('${r.msg}\n\nOrders can only be placed while you are inside ${app.uni!.name}.'),
+          content: Text('${r.msg}\n\n${trf('Orders can only be placed while you are inside {0}.', [app.uni!.title])}'),
           actions: [
             TextButton(onPressed: () => Navigator.pop(context, 'cancel'), child: const Text('Cancel')),
             TextButton(onPressed: () => Navigator.pop(context, 'retry'), child: const Text('Try again')),
@@ -200,7 +202,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
       return toast(context, 'Choose a pickup time at least 10 minutes from now');
     }
     if (mins < cafe.opens || mins >= cafe.closes) {
-      return toast(context, '${cafe.name} is open ${cafe.hours}');
+      return toast(context, trf('{0} is open {1}', [cafe.title, cafe.hours]));
     }
     setState(() => busy = true);
     if (!await _locationGate()) {
@@ -211,7 +213,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
       final u = app.user!;
       final saved = await app.repo.placeOrder(AppOrder(
         '', '', u.id, u.name, u.uniId, cafe.id, cafe.name, pay,
-        [for (final l in app.cart) OrderLine(l.item.name, l.sizeText, l.qty, l.unit)],
+        [for (final l in app.cart) OrderLine(l.item.name, l.sizeText, l.qty, l.unit, nameAr: l.item.nameAr)],
         app.cartTotal, t, DateTime.now(), 'placed',
       ));
       app.clearCart();
@@ -237,7 +239,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
             child: ListView(padding: const EdgeInsets.fromLTRB(20, 6, 20, 12), children: [
               Text('Pickup location', style: h3),
               const SizedBox(height: 10),
-              _Box(icon: Icons.storefront_outlined, title: cafe?.name ?? '', sub: cafe?.building ?? ''),
+              _Box(icon: Icons.storefront_outlined, title: cafe?.title ?? '', sub: cafe?.buildingTitle ?? ''),
               const SizedBox(height: 22),
               Text('Pickup time', style: h3),
               const SizedBox(height: 10),
@@ -249,7 +251,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                     active: slot == 3, onTap: _custom),
               ]),
               const SizedBox(height: 8),
-              Text('We\'ll have it ready around ${fmtTime(pickup)}.', style: small),
+              Text(trf("We'll have it ready around {0}.", [fmtTime(pickup)]), style: small),
               const SizedBox(height: 22),
               Text('Payment method', style: h3),
               const SizedBox(height: 10),
@@ -262,7 +264,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                   padding: const EdgeInsets.only(bottom: 10),
                   child: _Box(
                     icon: p[1] as IconData,
-                    title: p[0] as String,
+                    title: tr(p[0] as String),
                     onTap: () => setState(() => pay = p[0] as String),
                     trailing: Icon(pay == p[0] ? Icons.check_circle : Icons.radio_button_unchecked,
                         color: pay == p[0] ? C.ink : C.muted),

@@ -1,4 +1,6 @@
-import 'package:material_ui/material_ui.dart';
+import 'package:material_ui/material_ui.dart' hide Text;
+
+import '../i18n.dart';
 
 import '../models.dart';
 import '../state.dart';
@@ -15,6 +17,7 @@ class WelcomeScreen extends StatelessWidget {
           child: Padding(
             padding: const EdgeInsets.fromLTRB(24, 24, 24, 24),
             child: Column(children: [
+              Align(alignment: AlignmentDirectional.centerEnd, child: const LangToggle()),
               const SizedBox(height: 8),
               const Text("IT'S TIME FOR", style: TextStyle(fontSize: 15, letterSpacing: 1)),
               const SizedBox(height: 10),
@@ -79,7 +82,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
   @override
   void initState() {
     super.initState();
-    app.repo.universities().then((v) => mounted ? setState(() => unis = v) : null);
+    app.repo.universities().then((v) => mounted ? setState(() => unis = v.where((u) => u.active).toList()) : null);
   }
 
   Future<void> _pickUni() async {
@@ -97,8 +100,8 @@ class _SignUpScreenState extends State<SignUpScreen> {
               shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
               leading: const CircleAvatar(
                   backgroundColor: C.surface, child: Icon(Icons.school_outlined, color: C.ink)),
-              title: Text(u.name, style: const TextStyle(fontWeight: FontWeight.w600)),
-              subtitle: Text('${u.city} · @${u.emailDomain}'),
+              title: Text(u.title, style: const TextStyle(fontWeight: FontWeight.w600)),
+              subtitle: Text('${u.cityTitle} · @${u.emailDomain}'),
               onTap: () => Navigator.pop(context, u),
             ),
         ]),
@@ -114,7 +117,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
     if (uni == null) return toast(context, 'Choose your university');
     if (!RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$').hasMatch(e)) return toast(context, 'Enter a valid email');
     if (!e.endsWith('@${uni!.emailDomain}') && !e.endsWith('.${uni!.emailDomain}')) {
-      return toast(context, 'Use your university email (@${uni!.emailDomain})');
+      return toast(context, trf('Use your university email (@{0})', [uni!.emailDomain]));
     }
     setState(() => busy = true);
     try {
@@ -145,10 +148,10 @@ class _SignUpScreenState extends State<SignUpScreen> {
             const Text('Cafeterias are shown only for your own university.', style: small),
             const SizedBox(height: 24),
             TextField(controller: name, textCapitalization: TextCapitalization.words,
-                decoration: const InputDecoration(hintText: 'Full name', prefixIcon: Icon(Icons.person_outline))),
+                decoration: InputDecoration(hintText: tr('Full name'), prefixIcon: Icon(Icons.person_outline))),
             const SizedBox(height: 12),
             TextField(controller: phone, keyboardType: TextInputType.phone,
-                decoration: const InputDecoration(hintText: 'Phone number', prefixIcon: Icon(Icons.phone_outlined))),
+                decoration: InputDecoration(hintText: tr('Phone number'), prefixIcon: Icon(Icons.phone_outlined))),
             const SizedBox(height: 12),
             GestureDetector(
               onTap: _pickUni,
@@ -160,7 +163,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
                   const Icon(Icons.school_outlined, color: C.muted),
                   const SizedBox(width: 12),
                   Expanded(
-                      child: Text(uni?.name ?? 'University',
+                      child: Text(uni?.title ?? tr('University'),
                           style: TextStyle(fontSize: 16, color: uni == null ? C.muted : C.ink))),
                   const Icon(Icons.keyboard_arrow_down, color: C.muted),
                 ]),
@@ -169,7 +172,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
             const SizedBox(height: 12),
             TextField(controller: email, keyboardType: TextInputType.emailAddress,
                 decoration: InputDecoration(
-                    hintText: uni == null ? 'University email' : 'name@${uni!.emailDomain}',
+                    hintText: uni == null ? tr('University email') : 'name@${uni!.emailDomain}',
                     prefixIcon: const Icon(Icons.mail_outline))),
             const SizedBox(height: 28),
             SwipeButton(label: 'Send code', busy: busy, onDone: _submit),
@@ -224,7 +227,7 @@ class _OtpScreenState extends State<OtpScreen> {
             const SizedBox(height: 24),
             const Text('Verify your\nemail', style: h1),
             const SizedBox(height: 8),
-            Text('We sent a 6-digit code to ${widget.user.email}', style: small),
+            Text(trf('We sent a 6-digit code to {0}', [widget.user.email]), style: small),
             const SizedBox(height: 28),
             TextField(
               controller: ctl,
@@ -232,7 +235,7 @@ class _OtpScreenState extends State<OtpScreen> {
               maxLength: 6,
               textAlign: TextAlign.center,
               style: const TextStyle(fontSize: 34, letterSpacing: 14, fontWeight: FontWeight.w700),
-              decoration: const InputDecoration(counterText: '', hintText: '••••••'),
+              decoration: InputDecoration(counterText: '', hintText: tr('••••••')),
             ),
             const SizedBox(height: 14),
             if (kTestMode)
@@ -245,7 +248,7 @@ class _OtpScreenState extends State<OtpScreen> {
                   const Icon(Icons.science_outlined, color: C.accent),
                   const SizedBox(width: 10),
                   Expanded(
-                      child: Text('Test build · your code is $demoCode',
+                      child: Text(trf('Test build · your code is {0}', [demoCode]),
                           style: const TextStyle(fontWeight: FontWeight.w600))),
                   TextButton(onPressed: () => ctl.text = demoCode, child: const Text('Fill')),
                 ]),

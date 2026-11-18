@@ -1,10 +1,19 @@
 import 'package:material_ui/material_ui.dart';
 
+/// Current UI language ('en' or 'ar'); set by AppState.
+String uiLang = 'en';
+String loc(String en, String ar) => (uiLang == 'ar' && ar.isNotEmpty) ? ar : en;
+
 class University {
   final String id, name, city, emailDomain;
   final double lat, lng, radius; // radius in meters
+  final String nameAr, cityAr;
+  final bool active;
   const University(this.id, this.name, this.city, this.emailDomain, this.lat,
-      this.lng, this.radius);
+      this.lng, this.radius,
+      {this.nameAr = '', this.cityAr = '', this.active = true});
+  String get title => loc(name, nameAr);
+  String get cityTitle => loc(city, cityAr);
 
   Map<String, dynamic> toMap() => {
         'name': name,
@@ -13,6 +22,9 @@ class University {
         'lat': lat,
         'lng': lng,
         'radius': radius,
+        'nameAr': nameAr,
+        'cityAr': cityAr,
+        'active': active,
       };
   factory University.fromMap(String id, Map<String, dynamic> m) => University(
       id,
@@ -21,7 +33,10 @@ class University {
       m['emailDomain'] ?? '',
       (m['lat'] ?? 0).toDouble(),
       (m['lng'] ?? 0).toDouble(),
-      (m['radius'] ?? 1500).toDouble());
+      (m['radius'] ?? 1500).toDouble(),
+      nameAr: m['nameAr'] ?? '',
+      cityAr: m['cityAr'] ?? '',
+      active: m['active'] ?? true);
 }
 
 class Cafeteria {
@@ -29,8 +44,13 @@ class Cafeteria {
   final int opens, closes; // minutes from midnight
   final double rating;
   final int color;
+  final String nameAr, buildingAr;
+  final bool active;
   const Cafeteria(this.id, this.uniId, this.name, this.building, this.opens,
-      this.closes, this.rating, this.color);
+      this.closes, this.rating, this.color,
+      {this.nameAr = '', this.buildingAr = '', this.active = true});
+  String get title => loc(name, nameAr);
+  String get buildingTitle => loc(building, buildingAr);
 
   bool get isOpen {
     final n = DateTime.now();
@@ -42,7 +62,8 @@ class Cafeteria {
   static String _fmt(int m) {
     final h = m ~/ 60, mm = m % 60;
     final h12 = h % 12 == 0 ? 12 : h % 12;
-    return '$h12:${mm.toString().padLeft(2, '0')} ${h < 12 ? 'AM' : 'PM'}';
+    final suffix = uiLang == 'ar' ? (h < 12 ? 'ص' : 'م') : (h < 12 ? 'AM' : 'PM');
+    return '$h12:${mm.toString().padLeft(2, '0')} $suffix';
   }
 
   Map<String, dynamic> toMap() => {
@@ -53,6 +74,9 @@ class Cafeteria {
         'closes': closes,
         'rating': rating,
         'color': color,
+        'nameAr': nameAr,
+        'buildingAr': buildingAr,
+        'active': active,
       };
   factory Cafeteria.fromMap(String id, Map<String, dynamic> m) => Cafeteria(
       id,
@@ -62,15 +86,23 @@ class Cafeteria {
       m['opens'] ?? 420,
       m['closes'] ?? 1080,
       (m['rating'] ?? 4.5).toDouble(),
-      m['color'] ?? 0xFFBFE6FF);
+      m['color'] ?? 0xFFBFE6FF,
+      nameAr: m['nameAr'] ?? '',
+      buildingAr: m['buildingAr'] ?? '',
+      active: m['active'] ?? true);
 }
 
 class MenuItem {
   final String id, cafeId, name, desc, category, kind, emoji;
   final double price, rating;
   final int color, kcal;
+  final String nameAr, descAr;
+  final bool available;
   const MenuItem(this.id, this.cafeId, this.name, this.desc, this.category,
-      this.kind, this.emoji, this.price, this.rating, this.color, this.kcal);
+      this.kind, this.emoji, this.price, this.rating, this.color, this.kcal,
+      {this.nameAr = '', this.descAr = '', this.available = true});
+  String get title => loc(name, nameAr);
+  String get descTitle => loc(desc, descAr);
 
   bool get isDrink => kind == 'cup';
   Color get tint => Color(color);
@@ -86,6 +118,9 @@ class MenuItem {
         'rating': rating,
         'color': color,
         'kcal': kcal,
+        'nameAr': nameAr,
+        'descAr': descAr,
+        'available': available,
       };
   factory MenuItem.fromMap(String id, Map<String, dynamic> m) => MenuItem(
       id,
@@ -98,7 +133,10 @@ class MenuItem {
       (m['price'] ?? 0).toDouble(),
       (m['rating'] ?? 4.5).toDouble(),
       m['color'] ?? 0xFF2E86DE,
-      m['kcal'] ?? 0);
+      m['kcal'] ?? 0,
+      nameAr: m['nameAr'] ?? '',
+      descAr: m['descAr'] ?? '',
+      available: m['available'] ?? true);
 }
 
 const sizeLabels = ['S', 'M', 'L', 'XL'];
@@ -114,18 +152,25 @@ class CartLine {
 
   double get unit => item.isDrink ? item.price * sizeMul[size]! : item.price;
   double get total => unit * qty;
-  String get sizeText => item.isDrink ? '$size, ${sizeMl[size]}ml' : 'Regular';
+  String get sizeText => item.isDrink ? '$size, ${sizeMl[size]}ml' : loc('Regular', 'عادي');
 }
 
 class OrderLine {
-  final String name, sizeText;
+  final String name, sizeText, nameAr;
   final int qty;
   final double price;
-  const OrderLine(this.name, this.sizeText, this.qty, this.price);
-  Map<String, dynamic> toMap() =>
-      {'name': name, 'size': sizeText, 'qty': qty, 'price': price};
+  const OrderLine(this.name, this.sizeText, this.qty, this.price, {this.nameAr = ''});
+  String get title => loc(name, nameAr);
+  Map<String, dynamic> toMap() => {
+        'name': name,
+        'nameAr': nameAr,
+        'size': sizeText,
+        'qty': qty,
+        'price': price
+      };
   factory OrderLine.fromMap(Map<String, dynamic> m) => OrderLine(
-      m['name'] ?? '', m['size'] ?? '', m['qty'] ?? 1, (m['price'] ?? 0).toDouble());
+      m['name'] ?? '', m['size'] ?? '', m['qty'] ?? 1, (m['price'] ?? 0).toDouble(),
+      nameAr: m['nameAr'] ?? '');
 }
 
 const statuses = ['placed', 'preparing', 'ready', 'picked_up'];

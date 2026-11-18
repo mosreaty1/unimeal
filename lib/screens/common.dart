@@ -1,4 +1,6 @@
-import 'package:material_ui/material_ui.dart';
+import 'package:material_ui/material_ui.dart' hide Text;
+
+import '../i18n.dart';
 
 import '../models.dart';
 import '../state.dart';
@@ -12,13 +14,13 @@ final tabIndex = ValueNotifier<int>(0);
 /// Adds to cart. The cart holds a single cafeteria, so mixing asks first.
 Future<bool> tryAdd(BuildContext context, CartLine l) async {
   if (app.cart.isNotEmpty && app.cartCafeId != l.item.cafeId) {
-    final other = app.cafeById(app.cartCafeId!)?.name ?? 'another cafeteria';
+    final other = app.cafeById(app.cartCafeId!)?.title ?? tr('another cafeteria');
     final ok = await showDialog<bool>(
       context: context,
       builder: (_) => AlertDialog(
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(28)),
         title: const Text('Start a new cart?'),
-        content: Text('Your cart has items from $other. Orders go to one cafeteria at a time.'),
+        content: Text(trf('Your cart has items from {0}. Orders go to one cafeteria at a time.', [other])),
         actions: [
           TextButton(onPressed: () => Navigator.pop(context, false), child: const Text('Keep')),
           TextButton(onPressed: () => Navigator.pop(context, true), child: const Text('Start new')),
@@ -29,7 +31,7 @@ Future<bool> tryAdd(BuildContext context, CartLine l) async {
     app.clearCart();
   }
   app.addToCart(l);
-  if (context.mounted) toast(context, '${l.item.name} added to cart');
+  if (context.mounted) toast(context, trf('{0} added to cart', [l.item.title]));
   return true;
 }
 
@@ -49,7 +51,7 @@ class ItemCard extends StatelessWidget {
         decoration: BoxDecoration(color: bg, borderRadius: BorderRadius.circular(30)),
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Expanded(child: Text(item.name, style: h3.copyWith(fontSize: 16, height: 1.15))),
+            Expanded(child: Text(item.title, style: h3.copyWith(fontSize: 16, height: 1.15))),
             ListenableBuilder(
               listenable: app,
               builder: (_, __) => GestureDetector(

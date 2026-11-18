@@ -1,4 +1,6 @@
-import 'package:material_ui/material_ui.dart';
+import 'package:material_ui/material_ui.dart' hide Text;
+
+import '../i18n.dart';
 
 import '../models.dart';
 import '../state.dart';
@@ -38,8 +40,8 @@ class _ItemScreenState extends State<ItemScreen> {
               )),
           Expanded(
             child: ListView(padding: const EdgeInsets.fromLTRB(24, 0, 24, 12), children: [
-              Text(it.name.replaceFirst(' ', '\n'), style: h2.copyWith(fontSize: 28)),
-              if (cafe != null) Text('${cafe.name} · ${cafe.building}', style: small),
+              Text(it.title.replaceFirst(' ', '\n'), style: h2.copyWith(fontSize: 28)),
+              if (cafe != null) Text('${cafe.title} · ${cafe.buildingTitle}', style: small),
               const SizedBox(height: 10),
               SizedBox(
                 height: 330,
@@ -93,7 +95,7 @@ class _ItemScreenState extends State<ItemScreen> {
                             Expanded(
                                 child: Text(it.category == 'Coffee' ? 'Foamed\nMilk' : it.category,
                                     style: small.copyWith(color: C.ink))),
-                            Text(it.isDrink ? '${sizeMl[size]}ml' : '${it.kcal} kcal',
+                            Text(it.isDrink ? '${sizeMl[size]}ml' : '${it.kcal} ${tr('kcal')}',
                                 style: h2.copyWith(fontSize: 22)),
                           ]),
                         ),
@@ -103,12 +105,12 @@ class _ItemScreenState extends State<ItemScreen> {
                 ]),
               ),
               const SizedBox(height: 14),
-              Text(it.desc, style: body.copyWith(color: C.muted, height: 1.4)),
+              Text(it.descTitle, style: body.copyWith(color: C.muted, height: 1.4)),
               const SizedBox(height: 14),
               TextField(
                 controller: note,
-                decoration: const InputDecoration(
-                    hintText: 'Add a note (less sugar, extra shot…)',
+                decoration: InputDecoration(
+                    hintText: tr('Add a note (less sugar, extra shot…)'),
                     prefixIcon: Icon(Icons.edit_note)),
               ),
               const SizedBox(height: 18),

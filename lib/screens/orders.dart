@@ -1,4 +1,6 @@
-import 'package:material_ui/material_ui.dart';
+import 'package:material_ui/material_ui.dart' hide Text;
+
+import '../i18n.dart';
 import 'package:qr_flutter/qr_flutter.dart';
 
 import '../models.dart';
@@ -71,12 +73,12 @@ class _OrderTile extends StatelessWidget {
           const SizedBox(width: 14),
           Expanded(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text(o.cafeteriaLabel,
+              Text(cafeLabel(o),
                   style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700, color: active ? Colors.white : C.ink)),
               const SizedBox(height: 2),
-              Text('${o.lines.fold<int>(0, (a, l) => a + l.qty)} items · ${money(o.total)}',
+              Text(trf('{0} items · {1}', [o.lines.fold<int>(0, (a, l) => a + l.qty), money(o.total)]),
                   style: TextStyle(fontSize: 12.5, color: active ? Colors.white70 : C.muted)),
-              Text('Pickup ${fmtDay(o.pickupAt)} ${fmtTime(o.pickupAt)}',
+              Text(trf('Pickup {0} {1}', [fmtDay(o.pickupAt), fmtTime(o.pickupAt)]),
                   style: TextStyle(fontSize: 12.5, color: active ? Colors.white70 : C.muted)),
               const SizedBox(height: 6),
               Container(
@@ -94,10 +96,6 @@ class _OrderTile extends StatelessWidget {
       ),
     );
   }
-}
-
-extension on AppOrder {
-  String get cafeteriaLabel => cafeName;
 }
 
 class OrderDetailScreen extends StatelessWidget {
@@ -126,9 +124,9 @@ class OrderDetailScreen extends StatelessWidget {
                       padding: const EdgeInsets.all(22),
                       decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(36)),
                       child: Column(children: [
-                        Text(o.cafeName, style: h2),
+                        Text(cafeLabel(o), style: h2),
                         const SizedBox(height: 4),
-                        Text('Pickup ${fmtDay(o.pickupAt)} at ${fmtTime(o.pickupAt)}', style: small),
+                        Text(trf('Pickup {0} at {1}', [fmtDay(o.pickupAt), fmtTime(o.pickupAt)]), style: small),
                         const SizedBox(height: 18),
                         QrImageView(data: o.qrData, size: 200),
                         const SizedBox(height: 6),
@@ -171,13 +169,13 @@ class OrderDetailScreen extends StatelessWidget {
                           Padding(
                             padding: const EdgeInsets.symmetric(vertical: 5),
                             child: Row(children: [
-                              Expanded(child: Text('${l.qty} × ${l.name}  ·  ${l.sizeText}', style: body)),
+                              Expanded(child: Text('${l.qty} × ${l.title}  ·  ${l.sizeText}', style: body)),
                               Text(money(l.price * l.qty), style: const TextStyle(fontWeight: FontWeight.w600)),
                             ]),
                           ),
                         const Divider(height: 22),
                         Row(children: [
-                          Expanded(child: Text('Total · ${o.payment}', style: body)),
+                          Expanded(child: Text('${tr('Total')} · ${tr(o.payment)}', style: body)),
                           Text(money(o.total), style: h3),
                         ]),
                       ]),
