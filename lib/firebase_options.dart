@@ -6,7 +6,7 @@ import 'package:firebase_core/firebase_core.dart';
 /// Google sign-in. Paste the **Web client ID** from Firebase console →
 /// Authentication → Sign-in method → Google → Web SDK configuration.
 class GoogleConfig {
-  static const webClientId = 'YOUR_WEB_CLIENT_ID.apps.googleusercontent.com';
+  static const webClientId = '510784715836-u9ucl2pkcto74ut7mhopld4tlkatheuo.apps.googleusercontent.com';
   static bool get configured => !webClientId.startsWith('YOUR_');
 }
 
