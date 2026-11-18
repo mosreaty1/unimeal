@@ -70,7 +70,7 @@ class _HomeScreenState extends State<HomeScreen> {
 
     return SafeArea(
       bottom: false,
-      child: ListView(padding: const EdgeInsets.fromLTRB(20, 14, 20, 130), children: [
+      child: ListView(padding: const EdgeInsets.fromLTRB(12, 14, 12, 130), children: [
         Row(children: [
           Expanded(
               child: Text('${tr('Hello,')}\n${u.name}', style: h2.copyWith(fontWeight: FontWeight.w500, fontSize: 25))),
@@ -123,14 +123,21 @@ class _HomeScreenState extends State<HomeScreen> {
         const SizedBox(height: 18),
         Text('Cafeterias at your university', style: h3),
         const SizedBox(height: 12),
+        // Horizontal card list: each card is a fixed share of the screen width,
+        // and cards may slide out to the very screen edge (no clipping).
         SizedBox(
           height: 250,
-          child: PageView.builder(
-            controller: PageController(viewportFraction: .86),
-            padEnds: false,
-            itemCount: app.cafes.length,
-            itemBuilder: (_, i) => Padding(
-                padding: const EdgeInsets.only(right: 12), child: CafeCard(app.cafes[i])),
+          child: LayoutBuilder(
+            builder: (context, c) => ListView.separated(
+              scrollDirection: Axis.horizontal,
+              clipBehavior: Clip.none,
+              itemCount: app.cafes.length,
+              separatorBuilder: (_, __) => const SizedBox(width: 10),
+              itemBuilder: (_, i) => SizedBox(
+                width: c.maxWidth * .88,
+                child: CafeCard(app.cafes[i]),
+              ),
+            ),
           ),
         ),
         const SizedBox(height: 22),
@@ -229,7 +236,7 @@ class _CafeMenuScreenState extends State<CafeMenuScreen> {
         child: Column(children: [
           PageHeader(widget.cafe.title),
           Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 20),
+            padding: const EdgeInsets.symmetric(horizontal: 12),
             child: Row(children: [
               if (cafeLogoBytes(widget.cafe) != null) ...[
                 CafeLogo(widget.cafe, size: 40, plain: true),
@@ -245,7 +252,7 @@ class _CafeMenuScreenState extends State<CafeMenuScreen> {
           const SizedBox(height: 10),
           SizedBox(
             height: 50,
-            child: ListView(scrollDirection: Axis.horizontal, padding: const EdgeInsets.symmetric(horizontal: 20), children: [
+            child: ListView(scrollDirection: Axis.horizontal, padding: const EdgeInsets.symmetric(horizontal: 12), children: [
               for (final c in seed.categories)
                 Padding(
                     padding: const EdgeInsets.only(right: 10),
@@ -254,7 +261,7 @@ class _CafeMenuScreenState extends State<CafeMenuScreen> {
           ),
           const SizedBox(height: 12),
           Expanded(
-            child: ListView(padding: const EdgeInsets.fromLTRB(20, 0, 20, 30), children: [
+            child: ListView(padding: const EdgeInsets.fromLTRB(12, 0, 12, 30), children: [
               StaggeredItems(items,
                   header: Container(
                     padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 16),
@@ -288,7 +295,7 @@ class FavoritesScreen extends StatelessWidget {
                       padding: EdgeInsets.all(40),
                       child: Text('Tap the heart on any drink or snack to save it here.',
                           textAlign: TextAlign.center, style: TextStyle(color: C.muted))))
-              : ListView(padding: const EdgeInsets.fromLTRB(20, 0, 20, 130), children: [StaggeredItems(favs)]),
+              : ListView(padding: const EdgeInsets.fromLTRB(12, 0, 12, 130), children: [StaggeredItems(favs)]),
         ),
       ]),
     );

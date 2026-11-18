@@ -39,7 +39,7 @@ class OrdersScreen extends StatelessWidget {
                         child: Text('No orders yet. Your pickup QR codes will appear here.',
                             textAlign: TextAlign.center, style: TextStyle(color: C.muted))));
               }
-              return ListView(padding: const EdgeInsets.fromLTRB(20, 0, 20, 130), children: [
+              return ListView(padding: const EdgeInsets.fromLTRB(12, 0, 12, 130), children: [
                 for (final o in list) _OrderTile(o),
               ]);
             },
@@ -119,7 +119,7 @@ class OrderDetailScreen extends StatelessWidget {
                 PageHeader(celebrate ? 'Order placed' : 'Order details',
                     back: true),
                 Expanded(
-                  child: ListView(padding: const EdgeInsets.fromLTRB(20, 4, 20, 24), children: [
+                  child: ListView(padding: const EdgeInsets.fromLTRB(12, 4, 12, 24), children: [
                     Container(
                       padding: const EdgeInsets.all(22),
                       decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(36)),

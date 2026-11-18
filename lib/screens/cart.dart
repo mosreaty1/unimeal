@@ -247,7 +247,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
         child: Column(children: [
           const PageHeader('Checkout'),
           Expanded(
-            child: ListView(padding: const EdgeInsets.fromLTRB(20, 6, 20, 12), children: [
+            child: ListView(padding: const EdgeInsets.fromLTRB(12, 6, 12, 12), children: [
               Text('Pickup location', style: h3),
               const SizedBox(height: 10),
               _Box(icon: Icons.storefront_outlined, title: cafe?.title ?? '', sub: cafe?.buildingTitle ?? ''),
@@ -289,7 +289,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
             ]),
           ),
           Padding(
-            padding: const EdgeInsets.fromLTRB(20, 4, 20, 16),
+            padding: const EdgeInsets.fromLTRB(12, 4, 12, 16),
             child: SwipeButton(label: 'Place Order', bg: C.surface, busy: busy, onDone: _place),
           ),
         ]),

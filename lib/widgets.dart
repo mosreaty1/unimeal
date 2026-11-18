@@ -57,7 +57,7 @@ class PageHeader extends StatelessWidget {
   const PageHeader(this.title, {super.key, this.trailing, this.back = true});
   @override
   Widget build(BuildContext context) => Padding(
-        padding: const EdgeInsets.fromLTRB(20, 10, 20, 10),
+        padding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
         child: Row(children: [
           back ? const RoundBack() : const SizedBox(width: 52),
           Expanded(child: Center(child: Text(title, style: h2.copyWith(fontSize: 22)))),

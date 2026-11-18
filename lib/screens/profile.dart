@@ -17,7 +17,7 @@ class ProfileScreen extends StatelessWidget {
     if (u == null) return const SizedBox();
     return SafeArea(
       bottom: false,
-      child: ListView(padding: const EdgeInsets.fromLTRB(20, 0, 20, 130), children: [
+      child: ListView(padding: const EdgeInsets.fromLTRB(12, 0, 12, 130), children: [
         const PageHeader('Profile', back: false),
         const SizedBox(height: 6),
         Center(
@@ -146,7 +146,7 @@ class StaffScreen extends StatelessWidget {
               Expanded(
                 child: orders.isEmpty
                     ? const Center(child: Text('No orders yet', style: TextStyle(color: C.muted)))
-                    : ListView(padding: const EdgeInsets.fromLTRB(20, 0, 20, 30), children: [
+                    : ListView(padding: const EdgeInsets.fromLTRB(12, 0, 12, 30), children: [
                         for (final o in orders)
                           GestureDetector(
                             onTap: () => showOrderSheet(context, o),

@@ -17,7 +17,7 @@ class WelcomeScreen extends StatelessWidget {
       body: SkyBackground(
         child: SafeArea(
           child: Padding(
-            padding: const EdgeInsets.fromLTRB(24, 12, 24, 16),
+            padding: const EdgeInsets.fromLTRB(16, 12, 16, 16),
             child: Column(children: [
               Align(alignment: AlignmentDirectional.centerEnd, child: const LangToggle()),
               ListenableBuilder(
@@ -158,7 +158,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
       shape: const RoundedRectangleBorder(
           borderRadius: BorderRadius.vertical(top: Radius.circular(32))),
       builder: (_) => SafeArea(
-        child: ListView(shrinkWrap: true, padding: const EdgeInsets.all(20), children: [
+        child: ListView(shrinkWrap: true, padding: const EdgeInsets.all(16), children: [
           const Text('Choose your university', style: h2),
           const SizedBox(height: 12),
           for (final u in unis)
@@ -210,7 +210,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
     return Scaffold(
       body: SkyBackground(
         child: SafeArea(
-          child: ListView(padding: const EdgeInsets.fromLTRB(24, 16, 24, 24), children: [
+          child: ListView(padding: const EdgeInsets.fromLTRB(16, 16, 16, 24), children: [
             const Align(alignment: Alignment.centerLeft, child: RoundBack()),
             const SizedBox(height: 24),
             const Text('Create your\nstudent account', style: h1),
@@ -312,7 +312,7 @@ class _OtpScreenState extends State<OtpScreen> {
     return Scaffold(
       body: SkyBackground(
         child: SafeArea(
-          child: ListView(padding: const EdgeInsets.fromLTRB(24, 16, 24, 24), children: [
+          child: ListView(padding: const EdgeInsets.fromLTRB(16, 16, 16, 24), children: [
             const Align(alignment: Alignment.centerLeft, child: RoundBack()),
             const SizedBox(height: 24),
             const Text('Verify your\nemail', style: h1),

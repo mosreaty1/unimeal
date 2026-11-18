@@ -39,7 +39,7 @@ class _ItemScreenState extends State<ItemScreen> {
                     onTap: () => app.toggleFav(it.id)),
               )),
           Expanded(
-            child: ListView(padding: const EdgeInsets.fromLTRB(24, 0, 24, 12), children: [
+            child: ListView(padding: const EdgeInsets.fromLTRB(16, 0, 16, 12), children: [
               Text(it.title.replaceFirst(' ', '\n'), style: h2.copyWith(fontSize: 28)),
               if (cafe != null) Text('${cafe.title} · ${cafe.buildingTitle}', style: small),
               const SizedBox(height: 10),
@@ -134,7 +134,7 @@ class _ItemScreenState extends State<ItemScreen> {
             ]),
           ),
           Padding(
-            padding: const EdgeInsets.fromLTRB(20, 4, 20, 16),
+            padding: const EdgeInsets.fromLTRB(12, 4, 12, 16),
             child: SwipeButton(
               label: 'Add To Cart',
               icon: Icons.shopping_basket_outlined,
