@@ -9,6 +9,43 @@ import '../theme.dart';
 import '../widgets.dart';
 import 'orders.dart' show statusColor;
 
+void _pickAvatar(BuildContext context) {
+  showModalBottomSheet(
+    context: context,
+    backgroundColor: Colors.white,
+    shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(32))),
+    builder: (_) => SafeArea(
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(16, 20, 16, 20),
+        child: Column(mainAxisSize: MainAxisSize.min, children: [
+          const Text('Choose your avatar', style: h2),
+          const SizedBox(height: 16),
+          Wrap(spacing: 14, runSpacing: 14, alignment: WrapAlignment.center, children: [
+            for (var i = 0; i < avatarStyles.length; i++)
+              GestureDetector(
+                onTap: () {
+                  app.setAvatar(i);
+                  Navigator.pop(context);
+                },
+                child: Container(
+                  padding: const EdgeInsets.all(3),
+                  decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      border: Border.all(color: app.avatarIndex == i ? C.accent : Colors.transparent, width: 3)),
+                  child: UserAvatar(size: 64, index: i),
+                ),
+              ),
+          ]),
+          if ((app.user?.photoUrl ?? '').isNotEmpty) ...[
+            const SizedBox(height: 14),
+            const Text('Your Google photo is used while you are signed in with Google.', style: small),
+          ],
+        ]),
+      ),
+    ),
+  );
+}
+
 class ProfileScreen extends StatelessWidget {
   const ProfileScreen({super.key});
   @override
@@ -21,11 +58,21 @@ class ProfileScreen extends StatelessWidget {
         const PageHeader('Profile', back: false),
         const SizedBox(height: 6),
         Center(
-          child: CircleAvatar(
-              radius: 46,
-              backgroundColor: C.sky,
-              child: Text(u.name.isEmpty ? '?' : u.name[0].toUpperCase(),
-                  style: h1.copyWith(fontSize: 40))),
+          child: GestureDetector(
+            onTap: () => _pickAvatar(context),
+            child: Stack(children: [
+              UserAvatar(size: 96, index: app.avatarIndex, photoUrl: u.photoUrl),
+              PositionedDirectional(
+                  end: 0,
+                  bottom: 0,
+                  child: Container(
+                    padding: const EdgeInsets.all(6),
+                    decoration: BoxDecoration(
+                        color: C.ink, shape: BoxShape.circle, border: Border.all(color: Colors.white, width: 2)),
+                    child: const Icon(Icons.edit, size: 14, color: Colors.white),
+                  )),
+            ]),
+          ),
         ),
         const SizedBox(height: 12),
         Center(child: Text(u.name, style: h2)),

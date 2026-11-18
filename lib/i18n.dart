@@ -21,6 +21,8 @@ const _ar = <String, String>{
   'Email (Gmail or any email)': 'البريد الإلكتروني (Gmail أو أي بريد)',
   'Send code': 'إرسال الرمز',
   'Continue': 'متابعة',
+  'Choose your avatar': 'اختر صورتك الرمزية',
+  'Your Google photo is used while you are signed in with Google.': 'تُستخدم صورة حسابك في Google أثناء تسجيل الدخول بها.',
   'Continue with Google': 'المتابعة باستخدام Google',
   'or sign up with email': 'أو سجّل بالبريد الإلكتروني',
   'Google sign-in is not set up yet': 'تسجيل الدخول بـ Google غير مفعّل بعد',

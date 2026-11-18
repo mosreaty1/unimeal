@@ -550,3 +550,113 @@ class LangToggle extends StatelessWidget {
 }
 
 bool isRtl(BuildContext c) => Directionality.of(c) == TextDirection.rtl;
+
+/// ---- Avatars -------------------------------------------------------------
+class AvatarStyle {
+  final Color bg, skin, hair, shirt;
+  final int hairStyle; // 0 short, 1 long, 2 bun, 3 flat top, 4 hijab
+  final bool glasses;
+  const AvatarStyle(this.bg, this.skin, this.hair, this.shirt, this.hairStyle,
+      {this.glasses = false});
+}
+
+const avatarStyles = <AvatarStyle>[
+  AvatarStyle(Color(0xFFBFE6FF), Color(0xFFE0AC84), Color(0xFF1B1B1F), Color(0xFF0B1220), 0),
+  AvatarStyle(Color(0xFFFFD6DE), Color(0xFFF6D3B8), Color(0xFF6B3E26), Color(0xFF7B4FD6), 1),
+  AvatarStyle(Color(0xFFFFEBB0), Color(0xFFD59A6F), Color(0xFF1B1B1F), Color(0xFF14B8D4), 2),
+  AvatarStyle(Color(0xFFD3F5DC), Color(0xFF8D5A3B), Color(0xFF14110F), Color(0xFFE0952B), 0),
+  AvatarStyle(Color(0xFFDAD6FF), Color(0xFFF6D3B8), Color(0xFF14B8D4), Color(0xFFFFFFFF), 4),
+  AvatarStyle(Color(0xFFFFDDBB), Color(0xFFD59A6F), Color(0xFF1B1B1F), Color(0xFFE57399), 4),
+  AvatarStyle(Color(0xFFCFF5EC), Color(0xFFE0AC84), Color(0xFF4A2E1C), Color(0xFF2E86DE), 3, glasses: true),
+  AvatarStyle(Color(0xFFC9DCFF), Color(0xFFF6D3B8), Color(0xFFE2B563), Color(0xFF3DA66B), 1),
+];
+
+class _AvatarPainter extends CustomPainter {
+  final AvatarStyle a;
+  _AvatarPainter(this.a);
+  @override
+  void paint(Canvas c, Size s) {
+    final w = s.width;
+    Paint p(Color col) => Paint()..color = col;
+    c.drawRect(Offset.zero & s, p(a.bg));
+    final cx = w / 2, headY = w * .42, r = w * .22;
+    // shoulders
+    c.drawOval(Rect.fromCenter(center: Offset(cx, w * 1.02), width: w * .86, height: w * .62), p(a.shirt));
+    // neck
+    c.drawRect(Rect.fromCenter(center: Offset(cx, w * .66), width: w * .13, height: w * .14), p(a.skin));
+    if (a.hairStyle == 4) {
+      // hijab drape behind and around the face
+      c.drawOval(Rect.fromCenter(center: Offset(cx, headY + w * .02), width: r * 2.7, height: r * 2.9), p(a.hair));
+      c.drawOval(Rect.fromCenter(center: Offset(cx, w * .86), width: w * .62, height: w * .46), p(a.hair));
+    } else if (a.hairStyle == 1) {
+      c.drawRRect(
+          RRect.fromRectAndRadius(
+              Rect.fromCenter(center: Offset(cx, headY + r * .55), width: r * 2.5, height: r * 3.1),
+              Radius.circular(r)),
+          p(a.hair));
+    } else if (a.hairStyle == 2) {
+      c.drawCircle(Offset(cx, headY - r * 1.05), r * .5, p(a.hair));
+    }
+    // face
+    c.drawCircle(Offset(cx, headY), r, p(a.skin));
+    // front hair
+    if (a.hairStyle == 0 || a.hairStyle == 2 || a.hairStyle == 1) {
+      final path = Path()
+        ..moveTo(cx - r, headY - r * .05)
+        ..arcToPoint(Offset(cx + r, headY - r * .05), radius: Radius.circular(r), clockwise: true)
+        ..quadraticBezierTo(cx + r * .2, headY - r * .62, cx - r * .3, headY - r * .48)
+        ..quadraticBezierTo(cx - r * .85, headY - r * .38, cx - r, headY - r * .05)
+        ..close();
+      c.drawPath(path, p(a.hair));
+    } else if (a.hairStyle == 3) {
+      c.drawArc(Rect.fromCircle(center: Offset(cx, headY), radius: r), 3.14159, 3.14159, true, p(a.hair));
+    } else {
+      // hijab opening: face oval re-drawn over the cloth, with a thin band on top
+      c.drawArc(Rect.fromCircle(center: Offset(cx, headY), radius: r * 1.02), 3.3, 2.6, false,
+          Paint()..color = a.hair..style = PaintingStyle.stroke..strokeWidth = r * .22);
+    }
+    // eyes + smile
+    final eye = p(const Color(0xFF1B1B1F));
+    c.drawCircle(Offset(cx - r * .38, headY + r * .08), r * .09, eye);
+    c.drawCircle(Offset(cx + r * .38, headY + r * .08), r * .09, eye);
+    c.drawArc(Rect.fromCenter(center: Offset(cx, headY + r * .38), width: r * .62, height: r * .42),
+        .25, 2.65, false,
+        Paint()..color = const Color(0xFF8A3B2E)..style = PaintingStyle.stroke..strokeWidth = r * .08..strokeCap = StrokeCap.round);
+    if (a.glasses) {
+      final g = Paint()..color = const Color(0xFF1B1B1F)..style = PaintingStyle.stroke..strokeWidth = r * .07;
+      c.drawCircle(Offset(cx - r * .38, headY + r * .08), r * .26, g);
+      c.drawCircle(Offset(cx + r * .38, headY + r * .08), r * .26, g);
+      c.drawLine(Offset(cx - r * .12, headY + r * .08), Offset(cx + r * .12, headY + r * .08), g);
+    }
+  }
+
+  @override
+  bool shouldRepaint(covariant _AvatarPainter old) => old.a != a;
+}
+
+/// Round user avatar: Google photo if signed in with Google, else the chosen drawn avatar.
+class UserAvatar extends StatelessWidget {
+  final double size;
+  final int? index;
+  final String? photoUrl;
+  const UserAvatar({super.key, this.size = 52, this.index, this.photoUrl});
+  @override
+  Widget build(BuildContext context) {
+    final drawn = CustomPaint(
+        size: Size.square(size),
+        painter: _AvatarPainter(avatarStyles[(index ?? 0) % avatarStyles.length]));
+    final url = photoUrl ?? '';
+    return ClipOval(
+      child: SizedBox(
+        width: size,
+        height: size,
+        child: url.isEmpty
+            ? drawn
+            : Image.network(url,
+                fit: BoxFit.cover,
+                errorBuilder: (_, __, ___) => drawn,
+                loadingBuilder: (_, child, p) => p == null ? child : drawn),
+      ),
+    );
+  }
+}

@@ -8,6 +8,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'models.dart';
+import 'widgets.dart' show avatarStyles;
 import 'repo.dart';
 import 'seed.dart' as seed;
 
@@ -23,6 +24,7 @@ class AppState extends ChangeNotifier {
   final List<CartLine> cart = [];
   final Set<String> favorites = {};
   SharedPreferences? _p;
+  int? _avatar;
   String splashImage = '';
   Uint8List? splashBytes;
   Uint8List? logoBytes;
@@ -34,6 +36,7 @@ class AppState extends ChangeNotifier {
     uiLang = _p!.getString('lang') ?? 'ar';
     _setSplash(_p!.getString('splash') ?? '');
     _setLogo(_p!.getString('logo') ?? '');
+    _avatar = _p!.getInt('avatar');
     // Refresh the splash image from the dashboard without blocking startup.
     repo.branding().timeout(const Duration(seconds: 6)).then((v) {
       _p?.setString('splash', v.splash);
@@ -100,6 +103,14 @@ class AppState extends ChangeNotifier {
     cart.clear();
     await _p!.remove('user');
     await GoogleAuth.signOut();
+    notifyListeners();
+  }
+
+  // ---- avatar (drawn avatars; Google users also get their photo)
+  int get avatarIndex => _avatar ?? ((user?.name ?? '').hashCode.abs() % avatarStyles.length);
+  void setAvatar(int i) {
+    _avatar = i;
+    _p?.setInt('avatar', i);
     notifyListeners();
   }
 

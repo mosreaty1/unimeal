@@ -257,9 +257,18 @@ class AppOrder {
 
 class AppUser {
   final String id, name, phone, email, uniId;
-  const AppUser(this.id, this.name, this.phone, this.email, this.uniId);
-  Map<String, dynamic> toMap() =>
-      {'name': name, 'phone': phone, 'email': email, 'universityId': uniId};
+  /// Google profile photo URL (empty for email sign-ups).
+  final String photoUrl;
+  const AppUser(this.id, this.name, this.phone, this.email, this.uniId,
+      {this.photoUrl = ''});
+  Map<String, dynamic> toMap() => {
+        'name': name,
+        'phone': phone,
+        'email': email,
+        'universityId': uniId,
+        'photoUrl': photoUrl,
+      };
   factory AppUser.fromMap(String id, Map<String, dynamic> m) => AppUser(
-      id, m['name'] ?? '', m['phone'] ?? '', m['email'] ?? '', m['universityId'] ?? '');
+      id, m['name'] ?? '', m['phone'] ?? '', m['email'] ?? '', m['universityId'] ?? '',
+      photoUrl: m['photoUrl'] ?? '');
 }

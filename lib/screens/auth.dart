@@ -104,8 +104,8 @@ String userIdFor(String email) => email.replaceAll(RegExp(r'[^a-z0-9]'), '_');
 
 class SignUpScreen extends StatefulWidget {
   /// Set when the student came from "Continue with Google" (email already verified).
-  final String? gName, gEmail;
-  const SignUpScreen({super.key, this.gName, this.gEmail});
+  final String? gName, gEmail, gPhoto;
+  const SignUpScreen({super.key, this.gName, this.gEmail, this.gPhoto});
   @override
   State<SignUpScreen> createState() => _SignUpScreenState();
 }
@@ -144,7 +144,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
       }
       await Navigator.push(
           context,
-          MaterialPageRoute(builder: (_) => SignUpScreen(gName: g.name, gEmail: g.email)));
+          MaterialPageRoute(builder: (_) => SignUpScreen(gName: g.name, gEmail: g.email, gPhoto: g.photo)));
     } catch (_) {
       if (mounted) toast(context, 'Google sign-in was cancelled or failed');
     }
@@ -185,7 +185,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
     if (widget.gEmail != null) {
       // Google already verified this email: no code needed.
       setState(() => busy = true);
-      await app.signIn(AppUser(userIdFor(e), n, p, e, uni!.id));
+      await app.signIn(AppUser(userIdFor(e), n, p, e, uni!.id, photoUrl: widget.gPhoto ?? ''));
       if (mounted) Navigator.of(context).popUntil((r) => r.isFirst);
       return;
     }

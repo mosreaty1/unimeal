@@ -80,11 +80,10 @@ class _HomeScreenState extends State<HomeScreen> {
             child: const Icon(Icons.notifications_none, color: C.ink),
           ),
           const SizedBox(width: 8),
-          CircleAvatar(
-              radius: 26,
-              backgroundColor: C.sky,
-              child: Text(u.name.isEmpty ? '?' : u.name[0].toUpperCase(),
-                  style: const TextStyle(fontWeight: FontWeight.w800, color: C.ink, fontSize: 20))),
+          GestureDetector(
+            onTap: () => tabIndex.value = 4,
+            child: UserAvatar(size: 52, index: app.avatarIndex, photoUrl: u.photoUrl),
+          ),
         ]),
         const SizedBox(height: 10),
         Row(children: [
