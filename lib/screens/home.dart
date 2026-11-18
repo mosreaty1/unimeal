@@ -164,7 +164,9 @@ class CafeCard extends StatelessWidget {
           Positioned(
               right: -4,
               top: 4,
-              child: CupArt(sample.isNotEmpty ? sample.first.tint : C.accent, size: 105, tilt: .22)),
+              child: cafeLogoBytes(c) != null
+                  ? CafeLogo(c, size: 96)
+                  : CupArt(sample.isNotEmpty ? sample.first.tint : C.accent, size: 105, tilt: .22)),
           Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             SizedBox(
                 width: 150,
@@ -227,6 +229,10 @@ class _CafeMenuScreenState extends State<CafeMenuScreen> {
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 20),
             child: Row(children: [
+              if (cafeLogoBytes(widget.cafe) != null) ...[
+                CafeLogo(widget.cafe, size: 36),
+                const SizedBox(width: 10),
+              ],
               const Icon(Icons.place_outlined, size: 16, color: C.muted),
               const SizedBox(width: 4),
               Expanded(child: Text('${widget.cafe.buildingTitle} · ${widget.cafe.hours}', style: small)),

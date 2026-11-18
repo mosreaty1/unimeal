@@ -15,7 +15,7 @@ class WelcomeScreen extends StatelessWidget {
       body: SkyBackground(
         child: SafeArea(
           child: Padding(
-            padding: const EdgeInsets.fromLTRB(24, 24, 24, 24),
+            padding: const EdgeInsets.fromLTRB(24, 12, 24, 16),
             child: Column(children: [
               Align(alignment: AlignmentDirectional.centerEnd, child: const LangToggle()),
               ListenableBuilder(
@@ -47,29 +47,41 @@ class WelcomeScreen extends StatelessWidget {
               const Text('Café Experience',
                   textAlign: TextAlign.center,
                   style: TextStyle(fontSize: 44, fontWeight: FontWeight.w800, height: 1.2, color: C.ink)),
-              const Spacer(),
-              SizedBox(
-                height: 320,
-                child: ListenableBuilder(
-                  listenable: app,
-                  builder: (_, __) {
-                    final bytes = app.splashBytes;
-                    if (bytes != null) {
-                      return ClipRRect(
-                        borderRadius: BorderRadius.circular(36),
-                        child: Image.memory(bytes,
-                            fit: BoxFit.cover, width: double.infinity, height: 320, gaplessPlayback: true),
+              // The hero takes whatever height is left, so the button never
+              // gets pushed under the system navigation bar on small phones.
+              Expanded(
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 14),
+                  child: ListenableBuilder(
+                    listenable: app,
+                    builder: (_, __) {
+                      final bytes = app.splashBytes;
+                      if (bytes != null) {
+                        return ClipRRect(
+                          borderRadius: BorderRadius.circular(36),
+                          child: Image.memory(bytes,
+                              fit: BoxFit.cover,
+                              width: double.infinity,
+                              height: double.infinity,
+                              gaplessPlayback: true),
+                        );
+                      }
+                      return FittedBox(
+                        fit: BoxFit.contain,
+                        child: SizedBox(
+                          width: 320,
+                          height: 320,
+                          child: Stack(alignment: Alignment.center, children: [
+                            Positioned(left: 8, bottom: 10, child: CupArt(const Color(0xFF7B4FD6), size: 120, tilt: -0.28)),
+                            Positioned(right: 8, bottom: 14, child: CupArt(const Color(0xFFE0952B), size: 120, tilt: 0.26)),
+                            const CupArt(Color(0xFF2E86DE), size: 190, tilt: -0.05),
+                          ]),
+                        ),
                       );
-                    }
-                    return Stack(alignment: Alignment.center, children: [
-                      Positioned(left: 8, bottom: 10, child: CupArt(const Color(0xFF7B4FD6), size: 120, tilt: -0.28)),
-                      Positioned(right: 8, bottom: 14, child: CupArt(const Color(0xFFE0952B), size: 120, tilt: 0.26)),
-                      const CupArt(Color(0xFF2E86DE), size: 190, tilt: -0.05),
-                    ]);
-                  },
+                    },
+                  ),
                 ),
               ),
-              const Spacer(),
               const Text('Order from your campus cafeterias,\nskip the queue, pick up with a QR code.',
                   textAlign: TextAlign.center, style: TextStyle(color: C.ink, fontSize: 14.5, height: 1.4)),
               const SizedBox(height: 20),

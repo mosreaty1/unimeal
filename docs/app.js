@@ -17,7 +17,7 @@ const T = {
     appName: "Unimeal Admin", signIn: "Sign in", signOut: "Sign out", email: "Email", password: "Password",
     loginSub: "Manage universities, cafeterias, menus and orders.",
     notAdmin: "This account is not an admin.", loginFail: "Wrong email or password.",
-    branding: "Branding", logo: "App logo", logoText: "Your logo appears in this dashboard and on the app welcome screen. A square PNG with a transparent background works best.", logoSaved: "Logo updated", splash: "Splash screen", splashText: "This image appears on the welcome screen when students open the app. Wide or square photos work best; it is resized automatically.", splashSaved: "Splash image updated", noImage: "No image set — the app shows the default cups illustration.", chooseImage: "Choose image", dashboard: "Dashboard", orders: "Orders", universities: "Universities", cafeterias: "Cafeterias",
+    cafeLogo: "Cafeteria logo", branding: "Branding", logo: "App logo", logoText: "Your logo appears in this dashboard and on the app welcome screen. A square PNG with a transparent background works best.", logoSaved: "Logo updated", splash: "Splash screen", splashText: "This image appears on the welcome screen when students open the app. Wide or square photos work best; it is resized automatically.", splashSaved: "Splash image updated", noImage: "No image set — the app shows the default cups illustration.", chooseImage: "Choose image", dashboard: "Dashboard", orders: "Orders", universities: "Universities", cafeterias: "Cafeterias",
     items: "Menu items", users: "Users", settings: "Settings",
     totalOrders: "Total orders", activeOrders: "Active orders", revenue: "Revenue", totalUsers: "Students",
     cafeteriasCount: "Cafeterias", itemsCount: "Menu items", last7: "Orders – last 7 days",
@@ -46,7 +46,7 @@ const T = {
     appName: "لوحة تحكم يوني ميل", signIn: "تسجيل الدخول", signOut: "تسجيل الخروج", email: "البريد الإلكتروني", password: "كلمة المرور",
     loginSub: "أدر الجامعات والكافيتريات والقوائم والطلبات.",
     notAdmin: "هذا الحساب ليس مشرفاً.", loginFail: "البريد أو كلمة المرور غير صحيحة.",
-    branding: "الهوية", logo: "شعار التطبيق", logoText: "يظهر الشعار في لوحة التحكم وفي شاشة الترحيب بالتطبيق. يفضّل ملف PNG مربع بخلفية شفافة.", logoSaved: "تم تحديث الشعار", splash: "شاشة البداية", splashText: "تظهر هذه الصورة في شاشة الترحيب عند فتح الطلاب للتطبيق. الصور العريضة أو المربعة تظهر أفضل، ويتم تصغيرها تلقائياً.", splashSaved: "تم تحديث صورة شاشة البداية", noImage: "لا توجد صورة — يعرض التطبيق رسم الأكواب الافتراضي.", chooseImage: "اختيار صورة", dashboard: "الرئيسية", orders: "الطلبات", universities: "الجامعات", cafeterias: "الكافيتريات",
+    cafeLogo: "شعار الكافيتريا", branding: "الهوية", logo: "شعار التطبيق", logoText: "يظهر الشعار في لوحة التحكم وفي شاشة الترحيب بالتطبيق. يفضّل ملف PNG مربع بخلفية شفافة.", logoSaved: "تم تحديث الشعار", splash: "شاشة البداية", splashText: "تظهر هذه الصورة في شاشة الترحيب عند فتح الطلاب للتطبيق. الصور العريضة أو المربعة تظهر أفضل، ويتم تصغيرها تلقائياً.", splashSaved: "تم تحديث صورة شاشة البداية", noImage: "لا توجد صورة — يعرض التطبيق رسم الأكواب الافتراضي.", chooseImage: "اختيار صورة", dashboard: "الرئيسية", orders: "الطلبات", universities: "الجامعات", cafeterias: "الكافيتريات",
     items: "الأصناف", users: "المستخدمون", settings: "الإعدادات",
     totalOrders: "إجمالي الطلبات", activeOrders: "طلبات جارية", revenue: "الإيرادات", totalUsers: "الطلاب",
     cafeteriasCount: "الكافيتريات", itemsCount: "الأصناف", last7: "الطلبات – آخر 7 أيام",
@@ -284,7 +284,7 @@ const views = {
   ]),
 
   cafeterias: () => crudTable("cafeterias", [
-    ["name", (r) => `<span class="swatch" style="background:${hex(r.color)}"></span> <b>${esc(nm(r))}</b>`, "name"],
+    ["name", (r) => `${r.logo ? `<img class="thumb" src="${esc(r.logo)}" alt="">` : `<span class="swatch" style="background:${hex(r.color)}"></span>`} <b>${esc(nm(r))}</b>`, "name"],
     ["university", (r) => esc(nm(uniOf(r.universityId)) || r.universityId), "university"],
     ["building", (r) => esc(lang === "ar" ? r.buildingAr || r.building : r.building), "building"],
     ["opens", (r) => `${hm(r.opens)} – ${hm(r.closes)}`, "hours"],
@@ -396,7 +396,7 @@ const spec = {
     fields: [
       ["universityId", "uni", "university"], ["name", "text"], ["nameAr", "text"],
       ["building", "text"], ["buildingAr", "text"], ["opens", "time"], ["closes", "time"],
-      ["rating", "number"], ["color", "color"], ["active", "check"],
+      ["logo", "image", "cafeLogo"], ["rating", "number"], ["color", "color"], ["active", "check"],
     ],
     defaults: { opens: 480, closes: 1200, rating: 4.5, color: 0xffbfe6ff, active: true },
   },
@@ -420,7 +420,7 @@ function fieldHtml([key, type, label], val) {
   else if (type === "check") return `<div class="field"><label style="display:flex;gap:10px;align-items:center;font-size:14px;color:var(--ink)"><input ${name} type="checkbox" ${val !== false ? "checked" : ""}>${l}</label></div>`;
   else if (type === "image") return `<div class="field" style="grid-column:1/-1"><label>${l}</label>
     <div class="imgbox"><div class="imgprev">${val ? `<img src="${esc(val)}" alt="">` : "🖼"}</div>
-    <div style="flex:1;min-width:0"><input type="hidden" name="image" value="${esc(val || "")}">
+    <div style="flex:1;min-width:0"><input type="hidden" name="${key}" value="${esc(val || "")}">
       <input type="file" accept="image/*" data-imgfile style="padding:9px">
       <div style="font-size:12px;color:var(--muted);margin:6px 4px">${t("imgHint")}</div>
       <button type="button" class="btn light sm" data-imgrm>${t("removeImg")}</button></div></div></div>`;
@@ -470,10 +470,10 @@ function openForm(coll, rec) {
     const f = e.target.files[0];
     if (!f) return;
     if (!f.type.startsWith("image/")) { toast(t("imgBad"), true); return; }
-    try { const d = await compressImage(f); form.elements.image.value = d; setPrev(d); }
+    try { const d = await compressImage(f, coll === "cafeterias" ? 400 : 560, 0.9); form.querySelector("input[type=hidden]").value = d; setPrev(d); }
     catch { toast(t("imgBad"), true); }
   });
-  form.querySelector("[data-imgrm]")?.addEventListener("click", () => { form.elements.image.value = ""; setPrev(""); const i = form.querySelector("[data-imgfile]"); if (i) i.value = ""; });
+  form.querySelector("[data-imgrm]")?.addEventListener("click", () => { form.querySelector("input[type=hidden]").value = ""; setPrev(""); const i = form.querySelector("[data-imgfile]"); if (i) i.value = ""; });
   form.onsubmit = async (e) => {
     e.preventDefault();
     const f = new FormData(e.target);

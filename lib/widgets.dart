@@ -315,6 +315,41 @@ class _CupPainter extends CustomPainter {
   bool shouldRepaint(covariant _CupPainter old) => old.color != color;
 }
 
+final _logoCache = <String, Uint8List?>{};
+Uint8List? cafeLogoBytes(Cafeteria c) {
+  if (c.logo.isEmpty) return null;
+  return _logoCache.putIfAbsent('${c.id}:${c.logo.length}', () {
+    try {
+      return base64Decode(c.logo.substring(c.logo.indexOf(',') + 1));
+    } catch (_) {
+      return null;
+    }
+  });
+}
+
+/// Round cafeteria logo (falls back to a storefront icon).
+class CafeLogo extends StatelessWidget {
+  final Cafeteria cafe;
+  final double size;
+  const CafeLogo(this.cafe, {super.key, this.size = 48});
+  @override
+  Widget build(BuildContext context) {
+    final b = cafeLogoBytes(cafe);
+    return Container(
+      width: size,
+      height: size,
+      decoration: BoxDecoration(
+          shape: BoxShape.circle,
+          color: Colors.white,
+          border: Border.all(color: C.line)),
+      clipBehavior: Clip.antiAlias,
+      child: b != null
+          ? Image.memory(b, fit: BoxFit.cover, gaplessPlayback: true)
+          : Icon(Icons.storefront_outlined, color: C.ink, size: size * .5),
+    );
+  }
+}
+
 final _imgCache = <String, Uint8List?>{};
 Uint8List? itemImageBytes(MenuItem item) {
   if (item.image.isEmpty) return null;

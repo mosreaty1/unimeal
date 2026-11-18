@@ -46,9 +46,11 @@ class Cafeteria {
   final int color;
   final String nameAr, buildingAr;
   final bool active;
+  /// Optional cafeteria logo as a data URL (uploaded from the dashboard).
+  final String logo;
   const Cafeteria(this.id, this.uniId, this.name, this.building, this.opens,
       this.closes, this.rating, this.color,
-      {this.nameAr = '', this.buildingAr = '', this.active = true});
+      {this.nameAr = '', this.buildingAr = '', this.active = true, this.logo = ''});
   String get title => loc(name, nameAr);
   String get buildingTitle => loc(building, buildingAr);
 
@@ -77,6 +79,7 @@ class Cafeteria {
         'nameAr': nameAr,
         'buildingAr': buildingAr,
         'active': active,
+        'logo': logo,
       };
   factory Cafeteria.fromMap(String id, Map<String, dynamic> m) => Cafeteria(
       id,
@@ -89,7 +92,8 @@ class Cafeteria {
       m['color'] ?? 0xFFBFE6FF,
       nameAr: m['nameAr'] ?? '',
       buildingAr: m['buildingAr'] ?? '',
-      active: m['active'] ?? true);
+      active: m['active'] ?? true,
+      logo: m['logo'] ?? '');
 }
 
 class MenuItem {

@@ -39,9 +39,15 @@ class CartScreen extends StatelessWidget {
                       child: ListView(padding: EdgeInsets.zero, children: [
                         if (cafe != null)
                           Padding(
-                            padding: const EdgeInsets.only(left: 4, bottom: 10),
-                            child: Text('${cafe.title} · ${cafe.buildingTitle}',
-                                style: const TextStyle(color: Colors.white60, fontSize: 13)),
+                            padding: const EdgeInsetsDirectional.only(start: 4, bottom: 10),
+                            child: Row(children: [
+                              CafeLogo(cafe, size: 34),
+                              const SizedBox(width: 10),
+                              Expanded(
+                                child: Text('${cafe.title} · ${cafe.buildingTitle}',
+                                    style: const TextStyle(color: Colors.white60, fontSize: 13)),
+                              ),
+                            ]),
                           ),
                         for (final l in app.cart) _CartRow(l),
                         const SizedBox(height: 10),
