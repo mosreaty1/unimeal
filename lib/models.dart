@@ -56,11 +56,19 @@ class Cafeteria {
 
   bool get isOpen {
     final n = DateTime.now();
-    final m = n.hour * 60 + n.minute;
-    return m >= opens && m < closes;
+    return isOpenAt(n.hour * 60 + n.minute);
   }
 
-  String get hours => '${_fmt(opens)} – ${_fmt(closes)}';
+  /// Handles overnight hours too (e.g. 8:00 AM – 6:00 AM, or open until midnight).
+  bool isOpenAt(int m) {
+    if (opens == closes) return true; // 24h
+    if (opens < closes) return m >= opens && m < closes;
+    return m >= opens || m < closes;
+  }
+
+  String get hours => uiLang == 'ar'
+      ? 'من ${_fmt(opens)} إلى ${_fmt(closes)}'
+      : '${_fmt(opens)} – ${_fmt(closes)}';
   static String _fmt(int m) {
     final h = m ~/ 60, mm = m % 60;
     final h12 = h % 12 == 0 ? 12 : h % 12;

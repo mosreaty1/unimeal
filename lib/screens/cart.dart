@@ -209,7 +209,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
     if (t.isBefore(DateTime.now().add(const Duration(minutes: 9)))) {
       return toast(context, 'Choose a pickup time at least 10 minutes from now');
     }
-    if (mins < cafe.opens || mins >= cafe.closes) {
+    if (!cafe.isOpenAt(mins)) {
       return toast(context, trf('{0} is open {1}', [cafe.title, cafe.hours]));
     }
     setState(() => busy = true);

@@ -331,10 +331,18 @@ Uint8List? cafeLogoBytes(Cafeteria c) {
 class CafeLogo extends StatelessWidget {
   final Cafeteria cafe;
   final double size;
-  const CafeLogo(this.cafe, {super.key, this.size = 48});
+  /// Plain = show the whole logo as-is, with no circle or background.
+  final bool plain;
+  const CafeLogo(this.cafe, {super.key, this.size = 48, this.plain = false});
   @override
   Widget build(BuildContext context) {
     final b = cafeLogoBytes(cafe);
+    if (plain && b != null) {
+      return SizedBox(
+          width: size,
+          height: size,
+          child: Image.memory(b, fit: BoxFit.contain, gaplessPlayback: true));
+    }
     return Container(
       width: size,
       height: size,
@@ -539,3 +547,5 @@ class LangToggle extends StatelessWidget {
     ]);
   }
 }
+
+bool isRtl(BuildContext c) => Directionality.of(c) == TextDirection.rtl;

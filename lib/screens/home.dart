@@ -160,49 +160,51 @@ class CafeCard extends StatelessWidget {
       child: Container(
         padding: const EdgeInsets.all(18),
         decoration: BoxDecoration(color: bg, borderRadius: BorderRadius.circular(36)),
-        child: Stack(children: [
-          Positioned(
-              right: -4,
-              top: 4,
-              child: cafeLogoBytes(c) != null
-                  ? CafeLogo(c, size: 96)
-                  : CupArt(sample.isNotEmpty ? sample.first.tint : C.accent, size: 105, tilt: .22)),
-          Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            SizedBox(
-                width: 150,
-                child: Text(c.title.replaceFirst(' ', '\n'), style: h2.copyWith(fontSize: 26))),
-            const SizedBox(height: 8),
-            RatingChip(c.rating),
-            const SizedBox(height: 10),
-            Row(children: [
-              const Icon(Icons.place_outlined, size: 15),
-              const SizedBox(width: 4),
-              Expanded(child: Text(c.buildingTitle, style: const TextStyle(fontSize: 12.5), overflow: TextOverflow.ellipsis)),
-            ]),
-            const SizedBox(height: 4),
-            Row(children: [
-              const Icon(Icons.schedule, size: 15),
-              const SizedBox(width: 4),
-              Text(c.hours, style: const TextStyle(fontSize: 12.5)),
-            ]),
-            const Spacer(),
-            Container(
-              padding: const EdgeInsets.fromLTRB(16, 4, 4, 4),
-              decoration: BoxDecoration(
-                  color: Colors.white.withValues(alpha: .6), borderRadius: BorderRadius.circular(30)),
-              child: Row(children: [
-                Container(
-                  width: 8, height: 8,
-                  decoration: BoxDecoration(shape: BoxShape.circle, color: c.isOpen ? C.good : Colors.redAccent),
-                ),
-                const SizedBox(width: 8),
-                Expanded(
-                    child: Text(c.isOpen ? 'Open now' : 'Closed',
-                        style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 13))),
-                const IconCircle(Icons.arrow_forward, size: 42),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            // Text takes the space left of the logo, so they never overlap.
+            Expanded(
+              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Text(c.title, maxLines: 2, overflow: TextOverflow.ellipsis,
+                    style: h2.copyWith(fontSize: 24, height: 1.15)),
+                const SizedBox(height: 8),
+                RatingChip(c.rating),
+                const SizedBox(height: 10),
+                Row(children: [
+                  const Icon(Icons.place_outlined, size: 15),
+                  const SizedBox(width: 4),
+                  Expanded(child: Text(c.buildingTitle, style: const TextStyle(fontSize: 12.5), maxLines: 2, overflow: TextOverflow.ellipsis)),
+                ]),
+                const SizedBox(height: 4),
+                Row(children: [
+                  const Icon(Icons.schedule, size: 15),
+                  const SizedBox(width: 4),
+                  Expanded(child: Text(c.hours, style: const TextStyle(fontSize: 12.5), maxLines: 1, overflow: TextOverflow.ellipsis)),
+                ]),
               ]),
             ),
+            const SizedBox(width: 10),
+            cafeLogoBytes(c) != null
+                ? CafeLogo(c, size: 92, plain: true)
+                : CupArt(sample.isNotEmpty ? sample.first.tint : C.accent, size: 84, tilt: .22),
           ]),
+          const Spacer(),
+          Container(
+            padding: const EdgeInsetsDirectional.fromSTEB(16, 4, 4, 4),
+            decoration: BoxDecoration(
+                color: Colors.white.withValues(alpha: .6), borderRadius: BorderRadius.circular(30)),
+            child: Row(children: [
+              Container(
+                width: 8, height: 8,
+                decoration: BoxDecoration(shape: BoxShape.circle, color: c.isOpen ? C.good : Colors.redAccent),
+              ),
+              const SizedBox(width: 8),
+              Expanded(
+                  child: Text(c.isOpen ? 'Open now' : 'Closed',
+                      style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 13))),
+              IconCircle(isRtl(context) ? Icons.arrow_back : Icons.arrow_forward, size: 42),
+            ]),
+          ),
         ]),
       ),
     );
@@ -230,7 +232,7 @@ class _CafeMenuScreenState extends State<CafeMenuScreen> {
             padding: const EdgeInsets.symmetric(horizontal: 20),
             child: Row(children: [
               if (cafeLogoBytes(widget.cafe) != null) ...[
-                CafeLogo(widget.cafe, size: 36),
+                CafeLogo(widget.cafe, size: 40, plain: true),
                 const SizedBox(width: 10),
               ],
               const Icon(Icons.place_outlined, size: 16, color: C.muted),

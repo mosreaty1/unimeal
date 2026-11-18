@@ -17,7 +17,7 @@ const T = {
     appName: "Unimeal Admin", signIn: "Sign in", signOut: "Sign out", email: "Email", password: "Password",
     loginSub: "Manage universities, cafeterias, menus and orders.",
     notAdmin: "This account is not an admin.", loginFail: "Wrong email or password.",
-    cafeLogo: "Cafeteria logo", branding: "Branding", logo: "App logo", logoText: "Your logo appears in this dashboard and on the app welcome screen. A square PNG with a transparent background works best.", logoSaved: "Logo updated", splash: "Splash screen", splashText: "This image appears on the welcome screen when students open the app. Wide or square photos work best; it is resized automatically.", splashSaved: "Splash image updated", noImage: "No image set — the app shows the default cups illustration.", chooseImage: "Choose image", dashboard: "Dashboard", orders: "Orders", universities: "Universities", cafeterias: "Cafeterias",
+    cafeLogo: "Cafeteria logo", zone: "Campus zone", zoneHint: "Search a place or click the map to set the campus center. Students can only order inside the circle.", searchPlace: "Search a place…", search_: "Search", useMyLocation: "My location", notFound: "Place not found", mapFail: "The map could not load", branding: "Branding", logo: "App logo", logoText: "Your logo appears in this dashboard and on the app welcome screen. A square PNG with a transparent background works best.", logoSaved: "Logo updated", splash: "Splash screen", splashText: "This image appears on the welcome screen when students open the app. Wide or square photos work best; it is resized automatically.", splashSaved: "Splash image updated", noImage: "No image set — the app shows the default cups illustration.", chooseImage: "Choose image", dashboard: "Dashboard", orders: "Orders", universities: "Universities", cafeterias: "Cafeterias",
     items: "Menu items", users: "Users", settings: "Settings",
     totalOrders: "Total orders", activeOrders: "Active orders", revenue: "Revenue", totalUsers: "Students",
     cafeteriasCount: "Cafeterias", itemsCount: "Menu items", last7: "Orders – last 7 days",
@@ -46,7 +46,7 @@ const T = {
     appName: "لوحة تحكم يوني ميل", signIn: "تسجيل الدخول", signOut: "تسجيل الخروج", email: "البريد الإلكتروني", password: "كلمة المرور",
     loginSub: "أدر الجامعات والكافيتريات والقوائم والطلبات.",
     notAdmin: "هذا الحساب ليس مشرفاً.", loginFail: "البريد أو كلمة المرور غير صحيحة.",
-    cafeLogo: "شعار الكافيتريا", branding: "الهوية", logo: "شعار التطبيق", logoText: "يظهر الشعار في لوحة التحكم وفي شاشة الترحيب بالتطبيق. يفضّل ملف PNG مربع بخلفية شفافة.", logoSaved: "تم تحديث الشعار", splash: "شاشة البداية", splashText: "تظهر هذه الصورة في شاشة الترحيب عند فتح الطلاب للتطبيق. الصور العريضة أو المربعة تظهر أفضل، ويتم تصغيرها تلقائياً.", splashSaved: "تم تحديث صورة شاشة البداية", noImage: "لا توجد صورة — يعرض التطبيق رسم الأكواب الافتراضي.", chooseImage: "اختيار صورة", dashboard: "الرئيسية", orders: "الطلبات", universities: "الجامعات", cafeterias: "الكافيتريات",
+    cafeLogo: "شعار الكافيتريا", zone: "نطاق الحرم الجامعي", zoneHint: "ابحث عن مكان أو اضغط على الخريطة لتحديد مركز الجامعة. يمكن للطلاب الطلب داخل الدائرة فقط.", searchPlace: "ابحث عن مكان…", search_: "بحث", useMyLocation: "موقعي", notFound: "لم يتم العثور على المكان", mapFail: "تعذّر تحميل الخريطة", branding: "الهوية", logo: "شعار التطبيق", logoText: "يظهر الشعار في لوحة التحكم وفي شاشة الترحيب بالتطبيق. يفضّل ملف PNG مربع بخلفية شفافة.", logoSaved: "تم تحديث الشعار", splash: "شاشة البداية", splashText: "تظهر هذه الصورة في شاشة الترحيب عند فتح الطلاب للتطبيق. الصور العريضة أو المربعة تظهر أفضل، ويتم تصغيرها تلقائياً.", splashSaved: "تم تحديث صورة شاشة البداية", noImage: "لا توجد صورة — يعرض التطبيق رسم الأكواب الافتراضي.", chooseImage: "اختيار صورة", dashboard: "الرئيسية", orders: "الطلبات", universities: "الجامعات", cafeterias: "الكافيتريات",
     items: "الأصناف", users: "المستخدمون", settings: "الإعدادات",
     totalOrders: "إجمالي الطلبات", activeOrders: "طلبات جارية", revenue: "الإيرادات", totalUsers: "الطلاب",
     cafeteriasCount: "الكافيتريات", itemsCount: "الأصناف", last7: "الطلبات – آخر 7 أيام",
@@ -452,6 +452,59 @@ function compressImage(file, max = 560, quality = 0.82) {
   });
 }
 
+let leafletP;
+function loadLeaflet() {
+  if (window.L) return Promise.resolve(window.L);
+  leafletP ||= new Promise((res, rej) => {
+    const l = document.createElement("link");
+    l.rel = "stylesheet"; l.href = "https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css";
+    document.head.append(l);
+    const s = document.createElement("script");
+    s.src = "https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js";
+    s.onload = () => res(window.L); s.onerror = rej;
+    document.head.append(s);
+  });
+  return leafletP;
+}
+
+// Real map (OpenStreetMap) to pick the campus center and see the order radius.
+async function initZoneMap(form) {
+  let L;
+  try { L = await loadLeaflet(); } catch { toast(t("mapFail"), true); return; }
+  const el = form.querySelector("#zonemap");
+  if (!el || !el.isConnected) return;
+  const latI = form.elements.lat, lngI = form.elements.lng, radI = form.elements.radius;
+  const lat0 = parseFloat(latI.value) || 30.0444, lng0 = parseFloat(lngI.value) || 31.2357;
+  const map = L.map(el).setView([lat0, lng0], 15);
+  L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", { maxZoom: 19, attribution: "&copy; OpenStreetMap" }).addTo(map);
+  const marker = L.marker([lat0, lng0], { draggable: true }).addTo(map);
+  const circle = L.circle([lat0, lng0], { radius: parseFloat(radI.value) || 1500, color: "#2eb5f5", fillOpacity: 0.15 }).addTo(map);
+  const fit = () => map.fitBounds(circle.getBounds(), { padding: [20, 20] });
+  const setPos = (la, ln, refit) => {
+    latI.value = (+la).toFixed(6); lngI.value = (+ln).toFixed(6);
+    marker.setLatLng([la, ln]); circle.setLatLng([la, ln]);
+    if (refit) fit(); else map.panTo([la, ln]);
+  };
+  setTimeout(() => { map.invalidateSize(); fit(); }, 150);
+  map.on("click", (e) => setPos(e.latlng.lat, e.latlng.lng));
+  marker.on("dragend", () => { const p = marker.getLatLng(); setPos(p.lat, p.lng); });
+  const fromInputs = () => { const la = parseFloat(latI.value), ln = parseFloat(lngI.value); if (!isNaN(la) && !isNaN(ln)) { marker.setLatLng([la, ln]); circle.setLatLng([la, ln]); } circle.setRadius(parseFloat(radI.value) || 1500); };
+  [latI, lngI, radI].forEach((i) => i.addEventListener("input", fromInputs));
+  radI.addEventListener("change", fit);
+  form.querySelector("#mapgo").onclick = async () => {
+    const q = form.querySelector("#mapq").value.trim();
+    if (!q) return;
+    try {
+      const r = await (await fetch("https://nominatim.openstreetmap.org/search?format=json&limit=1&q=" + encodeURIComponent(q), { headers: { "Accept-Language": lang } })).json();
+      if (!r.length) return toast(t("notFound"), true);
+      setPos(+r[0].lat, +r[0].lon, true);
+    } catch { toast(t("mapFail"), true); }
+  };
+  form.querySelector("#mapq").addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); form.querySelector("#mapgo").click(); } });
+  form.querySelector("#mapme").onclick = () => navigator.geolocation?.getCurrentPosition(
+    (p) => setPos(p.coords.latitude, p.coords.longitude, true), () => toast(t("mapFail"), true));
+}
+
 function openForm(coll, rec) {
   const sp = spec[coll];
   const isNew = !rec;
@@ -461,10 +514,14 @@ function openForm(coll, rec) {
   bg.innerHTML = `<form class="modal"><h2>${t(isNew ? "add" : "edit")} · ${t(coll === "items" ? "items" : coll)}</h2>
     ${sp.idField && isNew ? `<div class="field"><label>${t("id")}</label><input name="__id" required pattern="[a-z0-9_-]+" placeholder="cu"></div>` : ""}
     <div class="grid2">${sp.fields.map((f) => fieldHtml(f, val[f[0]])).join("")}</div>
+    ${coll === "universities" ? `<div class="field"><label>${t("zone")}</label>
+      <div class="mapbar"><input id="mapq" placeholder="${t("searchPlace")}"><button type="button" class="btn light sm" id="mapgo">${t("search_")}</button><button type="button" class="btn light sm" id="mapme">${t("useMyLocation")}</button></div>
+      <div id="zonemap"></div><div style="font-size:12px;color:var(--muted);margin:6px 4px">${t("zoneHint")}</div></div>` : ""}
     <div class="foot"><button type="button" class="btn light" data-x>${t("cancel")}</button><button class="btn" type="submit">${t("save")}</button></div></form>`;
   document.body.append(bg);
   bg.onclick = (e) => { if (e.target === bg || e.target.dataset.x !== undefined) bg.remove(); };
   const form = bg.querySelector("form");
+  if (coll === "universities") initZoneMap(form);
   const setPrev = (v) => { const p = form.querySelector(".imgprev"); if (p) p.innerHTML = v ? `<img src="${esc(v)}" alt="">` : "🖼"; };
   form.querySelector("[data-imgfile]")?.addEventListener("change", async (e) => {
     const f = e.target.files[0];
