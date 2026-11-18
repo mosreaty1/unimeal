@@ -18,6 +18,7 @@ const _ar = <String, String>{
   'Phone number': 'رقم الهاتف',
   'University': 'الجامعة',
   'University email': 'البريد الجامعي',
+  'Email (Gmail or any email)': 'البريد الإلكتروني (Gmail أو أي بريد)',
   'Send code': 'إرسال الرمز',
   'Choose your university': 'اختر جامعتك',
   'Please enter your full name': 'من فضلك أدخل اسمك الكامل',
@@ -123,7 +124,7 @@ const _ar = <String, String>{
   'Back to home': 'العودة للرئيسية',
   'Order again': 'اطلب مرة أخرى',
   // profile / staff
-  'University email ': 'البريد الجامعي',
+  'Email': 'البريد الإلكتروني',
   'Phone': 'الهاتف',
   'Data source': 'مصدر البيانات',
   'Language': 'اللغة',

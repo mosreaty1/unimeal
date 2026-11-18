@@ -3,10 +3,13 @@ service cloud.firestore {
   match /databases/{database}/documents {
     // TODO: put your admin email(s) here, same list as docs/config.js
     function isAdmin() {
-      return request.auth != null && request.auth.token.email in ['admin@example.com'];
+      return request.auth != null && request.auth.token.email.lower() in ['sariti@gmail.com'];
     }
 
     // Catalog: everyone can read, only admins can write.
+    // App settings (splash image): everyone reads, only admin writes
+    match /settings/{id}     { allow read: if true; allow write: if isAdmin(); }
+
     match /universities/{id} { allow read: if true; allow write: if isAdmin(); }
     match /cafeterias/{id}   { allow read: if true; allow write: if isAdmin(); }
     match /items/{id}        { allow read: if true; allow write: if isAdmin(); }

@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:typed_data';
 
 import 'package:geolocator/geolocator.dart';
 import 'i18n.dart';
@@ -21,17 +22,35 @@ class AppState extends ChangeNotifier {
   final List<CartLine> cart = [];
   final Set<String> favorites = {};
   SharedPreferences? _p;
+  String splashImage = '';
+  Uint8List? splashBytes;
 
   Future<void> init(Repo r) async {
     repo = r;
     _p = await SharedPreferences.getInstance();
     favorites.addAll(_p!.getStringList('fav') ?? []);
     uiLang = _p!.getString('lang') ?? 'ar';
+    _setSplash(_p!.getString('splash') ?? '');
+    // Refresh the splash image from the dashboard without blocking startup.
+    repo.splashImage().timeout(const Duration(seconds: 6)).then((v) {
+      _p?.setString('splash', v);
+      _setSplash(v);
+      notifyListeners();
+    }).catchError((_) {});
     final u = _p!.getString('user');
     if (u != null) {
       final m = jsonDecode(u) as Map<String, dynamic>;
       user = AppUser.fromMap(m['id'], m);
       await loadUniversity(user!.uniId);
+    }
+  }
+
+  void _setSplash(String v) {
+    splashImage = v;
+    try {
+      splashBytes = v.isEmpty ? null : base64Decode(v.substring(v.indexOf(',') + 1));
+    } catch (_) {
+      splashBytes = null;
     }
   }
 

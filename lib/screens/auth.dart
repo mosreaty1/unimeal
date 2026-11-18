@@ -42,11 +42,24 @@ class WelcomeScreen extends StatelessWidget {
               const Spacer(),
               SizedBox(
                 height: 320,
-                child: Stack(alignment: Alignment.center, children: [
-                  Positioned(left: 8, bottom: 10, child: CupArt(const Color(0xFF7B4FD6), size: 120, tilt: -0.28)),
-                  Positioned(right: 8, bottom: 14, child: CupArt(const Color(0xFFE0952B), size: 120, tilt: 0.26)),
-                  const CupArt(Color(0xFF2E86DE), size: 190, tilt: -0.05),
-                ]),
+                child: ListenableBuilder(
+                  listenable: app,
+                  builder: (_, __) {
+                    final bytes = app.splashBytes;
+                    if (bytes != null) {
+                      return ClipRRect(
+                        borderRadius: BorderRadius.circular(36),
+                        child: Image.memory(bytes,
+                            fit: BoxFit.cover, width: double.infinity, height: 320, gaplessPlayback: true),
+                      );
+                    }
+                    return Stack(alignment: Alignment.center, children: [
+                      Positioned(left: 8, bottom: 10, child: CupArt(const Color(0xFF7B4FD6), size: 120, tilt: -0.28)),
+                      Positioned(right: 8, bottom: 14, child: CupArt(const Color(0xFFE0952B), size: 120, tilt: 0.26)),
+                      const CupArt(Color(0xFF2E86DE), size: 190, tilt: -0.05),
+                    ]);
+                  },
+                ),
               ),
               const Spacer(),
               const Text('Order from your campus cafeterias,\nskip the queue, pick up with a QR code.',
@@ -116,9 +129,6 @@ class _SignUpScreenState extends State<SignUpScreen> {
     if (!RegExp(r'^\+?[0-9]{8,15}$').hasMatch(p)) return toast(context, 'Enter a valid phone number');
     if (uni == null) return toast(context, 'Choose your university');
     if (!RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$').hasMatch(e)) return toast(context, 'Enter a valid email');
-    if (!e.endsWith('@${uni!.emailDomain}') && !e.endsWith('.${uni!.emailDomain}')) {
-      return toast(context, trf('Use your university email (@{0})', [uni!.emailDomain]));
-    }
     setState(() => busy = true);
     try {
       final code = await app.repo.sendOtp(e);
@@ -172,7 +182,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
             const SizedBox(height: 12),
             TextField(controller: email, keyboardType: TextInputType.emailAddress,
                 decoration: InputDecoration(
-                    hintText: uni == null ? tr('University email') : 'name@${uni!.emailDomain}',
+                    hintText: tr('Email (Gmail or any email)'),
                     prefixIcon: const Icon(Icons.mail_outline))),
             const SizedBox(height: 28),
             SwipeButton(label: 'Send code', busy: busy, onDone: _submit),

@@ -17,7 +17,7 @@ const T = {
     appName: "Unimeal Admin", signIn: "Sign in", signOut: "Sign out", email: "Email", password: "Password",
     loginSub: "Manage universities, cafeterias, menus and orders.",
     notAdmin: "This account is not an admin.", loginFail: "Wrong email or password.",
-    dashboard: "Dashboard", orders: "Orders", universities: "Universities", cafeterias: "Cafeterias",
+    splash: "Splash screen", splashText: "This image appears on the welcome screen when students open the app. Wide or square photos work best; it is resized automatically.", splashSaved: "Splash image updated", noImage: "No image set — the app shows the default cups illustration.", chooseImage: "Choose image", dashboard: "Dashboard", orders: "Orders", universities: "Universities", cafeterias: "Cafeterias",
     items: "Menu items", users: "Users", settings: "Settings",
     totalOrders: "Total orders", activeOrders: "Active orders", revenue: "Revenue", totalUsers: "Students",
     cafeteriasCount: "Cafeterias", itemsCount: "Menu items", last7: "Orders – last 7 days",
@@ -46,7 +46,7 @@ const T = {
     appName: "لوحة تحكم يوني ميل", signIn: "تسجيل الدخول", signOut: "تسجيل الخروج", email: "البريد الإلكتروني", password: "كلمة المرور",
     loginSub: "أدر الجامعات والكافيتريات والقوائم والطلبات.",
     notAdmin: "هذا الحساب ليس مشرفاً.", loginFail: "البريد أو كلمة المرور غير صحيحة.",
-    dashboard: "الرئيسية", orders: "الطلبات", universities: "الجامعات", cafeterias: "الكافيتريات",
+    splash: "شاشة البداية", splashText: "تظهر هذه الصورة في شاشة الترحيب عند فتح الطلاب للتطبيق. الصور العريضة أو المربعة تظهر أفضل، ويتم تصغيرها تلقائياً.", splashSaved: "تم تحديث صورة شاشة البداية", noImage: "لا توجد صورة — يعرض التطبيق رسم الأكواب الافتراضي.", chooseImage: "اختيار صورة", dashboard: "الرئيسية", orders: "الطلبات", universities: "الجامعات", cafeterias: "الكافيتريات",
     items: "الأصناف", users: "المستخدمون", settings: "الإعدادات",
     totalOrders: "إجمالي الطلبات", activeOrders: "طلبات جارية", revenue: "الإيرادات", totalUsers: "الطلاب",
     cafeteriasCount: "الكافيتريات", itemsCount: "الأصناف", last7: "الطلبات – آخر 7 أيام",
@@ -108,16 +108,17 @@ const icons = {
   cafeterias: '<path d="M4 10h13v5a4 4 0 0 1-4 4H8a4 4 0 0 1-4-4zm13 1h2a2 2 0 0 1 0 4h-2zM6 3h2v4H6zm4 0h2v4h-2z"/>',
   items: '<path d="M5 3h14l-1 4a6 6 0 0 1-4 5.6V19h3v2H7v-2h3v-6.4A6 6 0 0 1 6 7z"/>',
   users: '<path d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zm0 2c-3.3 0-8 1.7-8 5v2h16v-2c0-3.3-4.7-5-8-5z"/>',
+  splash: '<path d="M4 4h16a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2zm1 13h14l-4.5-6-3.5 4.5-2.5-3z"/>',
   settings: '<path d="M19.4 13a7.6 7.6 0 0 0 0-2l2.1-1.6-2-3.5-2.5 1a7.7 7.7 0 0 0-1.7-1L15 3h-4l-.4 2.9a7.7 7.7 0 0 0-1.7 1l-2.5-1-2 3.5L6.6 11a7.6 7.6 0 0 0 0 2l-2.1 1.6 2 3.5 2.5-1a7.7 7.7 0 0 0 1.7 1L11 21h4l.4-2.9a7.7 7.7 0 0 0 1.7-1l2.5 1 2-3.5zM13 15.5a3.5 3.5 0 1 1 0-7 3.5 3.5 0 0 1 0 7z"/>',
 };
 const ico = (k) => `<svg viewBox="0 0 24 24" fill="currentColor">${icons[k]}</svg>`;
 
 /* ----------------------------------------------------------------- data */
-const data = { universities: [], cafeterias: [], items: [], orders: [], users: [] };
+const data = { universities: [], cafeterias: [], items: [], orders: [], users: [], settings: [] };
 const unsubs = [];
 function listen() {
   unsubs.forEach((u) => u()); unsubs.length = 0;
-  for (const c of ["universities", "cafeterias", "items", "orders", "users"]) {
+  for (const c of ["universities", "cafeterias", "items", "orders", "users", "settings"]) {
     unsubs.push(onSnapshot(collection(db, c),
       (s) => { data[c] = s.docs.map((d) => ({ id: d.id, ...d.data() })); render(); },
       (e) => { console.error(c, e); toast(`${c}: ${e.code}`, true); }));
@@ -165,7 +166,7 @@ function renderLogin(err = "") {
 }
 
 /* ---------------------------------------------------------------- shell */
-const NAV = ["dashboard", "orders", "universities", "cafeterias", "items", "users", "settings"];
+const NAV = ["dashboard", "orders", "universities", "cafeterias", "items", "users", "splash", "settings"];
 function render() {
   if (!user) return;
   dirAttr();
@@ -317,6 +318,23 @@ const views = {
         <td>${data.orders.filter((o) => o.userId === u.id).length}</td>
         <td><div class="actions"><button class="btn bad sm" data-del="users:${esc(u.id)}">${t("delete")}</button></div></td></tr>`).join("")}</tbody></table>
       ${rows.length ? "" : `<div class="empty">${t("noData")}</div>`}</div>`;
+  },
+
+  splash() {
+    const img = (data.settings.find((x) => x.id === "splash") || {}).image || "";
+    return `
+    <div class="card" style="max-width:760px">
+      <p style="color:var(--muted);line-height:1.7;margin-top:0">${t("splashText")}</p>
+      <div class="imgbox" style="align-items:flex-start;flex-wrap:wrap">
+        <div class="phone"><div class="phone-in">${img ? `<img src="${esc(img)}" alt="">` : `<span style="padding:16px;text-align:center;color:var(--muted);font-size:12px">${t("noImage")}</span>`}</div></div>
+        <div style="flex:1;min-width:220px">
+          <input type="file" accept="image/*" id="splashfile" style="padding:9px">
+          <div style="display:flex;gap:10px;margin-top:14px;flex-wrap:wrap">
+            ${img ? `<button class="btn bad" id="splashrm">${t("removeImg")}</button>` : ""}
+          </div>
+        </div>
+      </div>
+    </div>`;
   },
 
   settings() {
@@ -489,6 +507,17 @@ function bind() {
   }));
   root.querySelectorAll("[data-order]").forEach((s) => (s.onchange = () => run(() => updateDoc(doc(db, "orders", s.dataset.order), { status: s.value }))));
   root.querySelectorAll("[data-view]").forEach((b) => (b.onclick = () => orderModal(data.orders.find((o) => o.id === b.dataset.view))));
+  $("#splashfile")?.addEventListener("change", async (e) => {
+    const f = e.target.files[0];
+    if (!f) return;
+    if (!f.type.startsWith("image/")) return toast(t("imgBad"), true);
+    let d;
+    try { d = await compressImage(f, 1000, 0.8); } catch { return toast(t("imgBad"), true); }
+    if (await run(() => setDoc(doc(db, "settings", "splash"), { image: d, updatedAt: Date.now() }))) toast(t("splashSaved"));
+  });
+  $("#splashrm")?.addEventListener("click", async () => {
+    if (await run(() => setDoc(doc(db, "settings", "splash"), { image: "", updatedAt: Date.now() }))) toast(t("splashSaved"));
+  });
   $("#csv")?.addEventListener("click", exportCsv);
   $("#seed")?.addEventListener("click", seedDemo);
   $("#lang2")?.addEventListener("click", () => { lang = lang === "ar" ? "en" : "ar"; localStorage.setItem("lang", lang); render(); });

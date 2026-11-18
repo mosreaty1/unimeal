@@ -31,7 +31,7 @@ class ProfileScreen extends StatelessWidget {
         Center(child: Text(u.name, style: h2)),
         Center(child: Text(app.uni?.title ?? '', style: small)),
         const SizedBox(height: 22),
-        _Row(Icons.mail_outline, tr('University email'), u.email),
+        _Row(Icons.mail_outline, tr('Email'), u.email),
         _Row(Icons.phone_outlined, tr('Phone'), u.phone),
         _Row(Icons.school_outlined, tr('University'), app.uni?.title ?? ''),
         _Row(Icons.cloud_outlined, tr('Data source'), tr(app.repo.mode)),

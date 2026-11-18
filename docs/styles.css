@@ -113,3 +113,7 @@ td .actions{display:flex;gap:6px;justify-content:flex-end}
 .imgprev{width:96px;height:96px;border-radius:22px;background:var(--surface);display:grid;place-items:center;font-size:30px;overflow:hidden;flex:none}
 .imgprev img,.thumb{width:100%;height:100%;object-fit:cover;display:block}
 .thumb{width:40px;height:40px;border-radius:12px;display:inline-block;vertical-align:middle}
+
+.phone{width:200px;aspect-ratio:9/16;border-radius:34px;border:6px solid var(--ink);background:linear-gradient(135deg,#8ccbff,#d9f1ff);overflow:hidden;flex:none;position:relative}
+.phone-in{position:absolute;inset:0;display:grid;place-items:center}
+.phone-in img{width:100%;height:46%;object-fit:cover;margin-top:30%;border-radius:20px;padding:0 10px}

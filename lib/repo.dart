@@ -24,6 +24,8 @@ abstract class Repo {
   Stream<List<AppOrder>> ordersForUser(String userId);
   Stream<List<AppOrder>> ordersForUniversity(String uniId);
   Future<void> setStatus(String orderId, String status);
+  /// Splash/welcome image (data URL) set from the admin dashboard.
+  Future<String> splashImage();
 }
 
 /// In-memory backend: the app works end-to-end without any Firebase config.
@@ -84,6 +86,9 @@ class DemoRepo implements Repo {
   @override
   Stream<List<AppOrder>> ordersForUniversity(String uniId) =>
       _live((o) => o.uniId == uniId);
+
+  @override
+  Future<String> splashImage() async => '';
 
   @override
   Future<void> setStatus(String orderId, String status) async {
@@ -206,6 +211,12 @@ class FirestoreRepo implements Repo {
   @override
   Stream<List<AppOrder>> ordersForUniversity(String uniId) =>
       _q('universityId', uniId);
+
+  @override
+  Future<String> splashImage() async {
+    final d = await _db.collection('settings').doc('splash').get();
+    return (d.data()?['image'] ?? '') as String;
+  }
 
   @override
   Future<void> setStatus(String orderId, String status) =>
