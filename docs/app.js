@@ -29,7 +29,7 @@ const T = {
     domain: "Email domain", lat: "Latitude", lng: "Longitude", radius: "Campus radius (m)", active: "Active",
     building: "Location (English)", buildingAr: "Location (Arabic)", opens: "Opens (HH:MM)", closes: "Closes (HH:MM)",
     rating: "Rating", color: "Color", desc: "Description (English)", descAr: "Description (Arabic)",
-    category: "Category", kind: "Type", drink: "Drink (cup)", food: "Food", emoji: "Emoji (food)", price: "Price",
+    category: "Category", kind: "Type", drink: "Drink (cup)", food: "Food", emoji: "Emoji (food)", price: "Price (EGP)",
     kcal: "Calories", hours: "Hours", image: "Product photo", upload: "Upload photo", removeImg: "Remove photo", imgHint: "Square photos look best. Images are resized automatically.", imgBad: "Please choose an image file", available: "Available", phone: "Phone", id: "ID",
     placed: "Placed", preparing: "Preparing", ready: "Ready", picked_up: "Picked up",
     Coffee: "Coffee", Cold: "Cold", Tea: "Tea", Bites: "Bites", Sweet: "Sweet",
@@ -58,7 +58,7 @@ const T = {
     domain: "نطاق البريد", lat: "خط العرض", lng: "خط الطول", radius: "نطاق الحرم الجامعي (م)", active: "مفعّل",
     building: "الموقع (إنجليزي)", buildingAr: "الموقع (عربي)", opens: "يفتح (س:د)", closes: "يغلق (س:د)",
     rating: "التقييم", color: "اللون", desc: "الوصف (إنجليزي)", descAr: "الوصف (عربي)",
-    category: "التصنيف", kind: "النوع", drink: "مشروب (كوب)", food: "أكل", emoji: "إيموجي (للأكل)", price: "السعر",
+    category: "التصنيف", kind: "النوع", drink: "مشروب (كوب)", food: "أكل", emoji: "إيموجي (للأكل)", price: "السعر (ج.م)",
     kcal: "السعرات", hours: "ساعات العمل", image: "صورة المنتج", upload: "رفع صورة", removeImg: "حذف الصورة", imgHint: "الصور المربعة تظهر أفضل. يتم تصغير الصورة تلقائياً.", imgBad: "من فضلك اختر ملف صورة", available: "متاح", phone: "الهاتف", id: "المعرّف",
     placed: "تم الطلب", preparing: "قيد التحضير", ready: "جاهز", picked_up: "تم الاستلام",
     Coffee: "قهوة", Cold: "بارد", Tea: "شاي", Bites: "وجبات خفيفة", Sweet: "حلويات",
@@ -79,7 +79,7 @@ const dirAttr = () => { document.documentElement.lang = lang; document.documentE
 /* --------------------------------------------------------------- helpers */
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const $ = (s, r = document) => r.querySelector(s);
-const money = (v) => "$" + Number(v || 0).toFixed(2);
+const money = (v) => { v = Number(v || 0); const s = Number.isInteger(v) ? String(v) : v.toFixed(2); return lang === "ar" ? `${s} ج.م` : `EGP ${s}`; };
 const nm = (o) => (lang === "ar" && o?.nameAr) || o?.name || "";
 const hm = (m) => `${String(Math.floor(m / 60)).padStart(2, "0")}:${String(m % 60).padStart(2, "0")}`;
 const parseHM = (s) => { const [h, m] = String(s).split(":").map(Number); return (h || 0) * 60 + (m || 0); };
@@ -406,7 +406,7 @@ const spec = {
       ["desc", "area"], ["descAr", "area"], ["category", "cat"], ["kind", "kind"], ["emoji", "text"],
       ["image", "image"], ["price", "number"], ["kcal", "number"], ["rating", "number"], ["color", "color"], ["available", "check"],
     ],
-    defaults: { category: "Coffee", kind: "cup", price: 5, kcal: 100, rating: 4.5, color: 0xff2e86de, available: true },
+    defaults: { category: "Coffee", kind: "cup", price: 50, kcal: 100, rating: 4.5, color: 0xff2e86de, available: true },
   },
 };
 
@@ -648,20 +648,20 @@ const SEED_CAFES = [
   ["ksu-2", "ksu", "Steamy Bean", "حبة البخار", "College of Engineering", "كلية الهندسة", 450, 1140, 4.4, 0xffffd6de],
 ];
 const SEED_ITEMS = [
-  ["Latte", "لاتيه", "Smooth espresso with steamed foamed milk", "إسبريسو ناعم مع حليب مبخّر ورغوة", "Coffee", "cup", "", 6, 4.8, 0xff7b4fd6, 190],
-  ["Cappuccino", "كابتشينو", "Double shot, velvety milk foam", "شوت مزدوج برغوة حليب مخملية", "Coffee", "cup", "", 5.5, 4.7, 0xff8c4a2f, 120],
-  ["Mocha", "موكا", "Espresso, chocolate and steamed milk", "إسبريسو وشوكولاتة وحليب مبخّر", "Coffee", "cup", "", 6.5, 4.6, 0xff5b2b2b, 290],
-  ["Iced Latte", "لاتيه مثلج", "Cold milk over ice with a double shot", "حليب بارد على الثلج مع شوت مزدوج", "Cold", "cup", "", 6.5, 4.9, 0xff2e86de, 160],
-  ["Cold Brew", "كولد برو", "Steeped 18 hours, served over ice", "منقوع ١٨ ساعة ويُقدَّم على الثلج", "Cold", "cup", "", 7, 4.5, 0xff1d3557, 10],
-  ["Karak Tea", "شاي كرك", "Spiced tea simmered with milk", "شاي متبّل مطبوخ مع الحليب", "Tea", "cup", "", 3.5, 4.8, 0xffe0952b, 140],
-  ["Green Tea", "شاي أخضر", "Light, fresh and calming", "خفيف ومنعش ومهدّئ", "Tea", "cup", "", 3, 4.2, 0xff3da66b, 5],
-  ["Croissant", "كرواسون", "Buttery, flaky and baked fresh daily", "زبدة وطبقات هشّة، يُخبز طازجاً يومياً", "Bites", "food", "🥐", 4, 4.7, 0xffe8a33d, 270],
-  ["Chicken Sandwich", "ساندويتش دجاج", "Grilled chicken, lettuce, garlic mayo", "دجاج مشوي وخس ومايونيز بالثوم", "Bites", "food", "🥪", 8.5, 4.6, 0xffd97b3d, 430],
-  ["Falafel Wrap", "رابط فلافل", "Crispy falafel, tahini and pickles", "فلافل مقرمشة مع طحينة ومخلل", "Bites", "food", "🌯", 5, 4.8, 0xff8bc34a, 380],
-  ["Fries", "بطاطس مقلية", "Golden and crispy, lightly salted", "ذهبية ومقرمشة بملح خفيف", "Bites", "food", "🍟", 3.5, 4.4, 0xfff4b400, 310],
-  ["Brownie", "براوني", "Fudgy chocolate brownie", "براوني شوكولاتة غنيّ", "Sweet", "food", "🍫", 4.5, 4.9, 0xff6d4c41, 350],
-  ["Cheesecake", "تشيز كيك", "Creamy slice with berry sauce", "شريحة كريمية مع صلصة التوت", "Sweet", "food", "🍰", 6, 4.7, 0xffe57399, 410],
-  ["Orange Juice", "عصير برتقال", "Freshly squeezed, no sugar added", "عصير طازج بدون سكر مضاف", "Cold", "cup", "", 4, 4.6, 0xfffb8c00, 110],
+  ["Latte", "لاتيه", "Smooth espresso with steamed foamed milk", "إسبريسو ناعم مع حليب مبخّر ورغوة", "Coffee", "cup", "", 60, 4.8, 0xff7b4fd6, 190],
+  ["Cappuccino", "كابتشينو", "Double shot, velvety milk foam", "شوت مزدوج برغوة حليب مخملية", "Coffee", "cup", "", 55, 4.7, 0xff8c4a2f, 120],
+  ["Mocha", "موكا", "Espresso, chocolate and steamed milk", "إسبريسو وشوكولاتة وحليب مبخّر", "Coffee", "cup", "", 65, 4.6, 0xff5b2b2b, 290],
+  ["Iced Latte", "لاتيه مثلج", "Cold milk over ice with a double shot", "حليب بارد على الثلج مع شوت مزدوج", "Cold", "cup", "", 65, 4.9, 0xff2e86de, 160],
+  ["Cold Brew", "كولد برو", "Steeped 18 hours, served over ice", "منقوع ١٨ ساعة ويُقدَّم على الثلج", "Cold", "cup", "", 70, 4.5, 0xff1d3557, 10],
+  ["Karak Tea", "شاي كرك", "Spiced tea simmered with milk", "شاي متبّل مطبوخ مع الحليب", "Tea", "cup", "", 35, 4.8, 0xffe0952b, 140],
+  ["Green Tea", "شاي أخضر", "Light, fresh and calming", "خفيف ومنعش ومهدّئ", "Tea", "cup", "", 30, 4.2, 0xff3da66b, 5],
+  ["Croissant", "كرواسون", "Buttery, flaky and baked fresh daily", "زبدة وطبقات هشّة، يُخبز طازجاً يومياً", "Bites", "food", "🥐", 40, 4.7, 0xffe8a33d, 270],
+  ["Chicken Sandwich", "ساندويتش دجاج", "Grilled chicken, lettuce, garlic mayo", "دجاج مشوي وخس ومايونيز بالثوم", "Bites", "food", "🥪", 85, 4.6, 0xffd97b3d, 430],
+  ["Falafel Wrap", "رابط فلافل", "Crispy falafel, tahini and pickles", "فلافل مقرمشة مع طحينة ومخلل", "Bites", "food", "🌯", 50, 4.8, 0xff8bc34a, 380],
+  ["Fries", "بطاطس مقلية", "Golden and crispy, lightly salted", "ذهبية ومقرمشة بملح خفيف", "Bites", "food", "🍟", 35, 4.4, 0xfff4b400, 310],
+  ["Brownie", "براوني", "Fudgy chocolate brownie", "براوني شوكولاتة غنيّ", "Sweet", "food", "🍫", 45, 4.9, 0xff6d4c41, 350],
+  ["Cheesecake", "تشيز كيك", "Creamy slice with berry sauce", "شريحة كريمية مع صلصة التوت", "Sweet", "food", "🍰", 60, 4.7, 0xffe57399, 410],
+  ["Orange Juice", "عصير برتقال", "Freshly squeezed, no sugar added", "عصير طازج بدون سكر مضاف", "Cold", "cup", "", 40, 4.6, 0xfffb8c00, 110],
 ];
 async function seedDemo() {
   const ops = [];

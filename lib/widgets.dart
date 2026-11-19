@@ -493,7 +493,11 @@ class UniNavBar extends StatelessWidget {
   }
 }
 
-String money(double v) => '\$${v.toStringAsFixed(2)}';
+/// Egyptian pound: "60 ج.م" in Arabic, "EGP 60" in English.
+String money(double v) {
+  final s = v == v.roundToDouble() ? v.toStringAsFixed(0) : v.toStringAsFixed(2);
+  return uiLang == 'ar' ? '$s ج.م' : 'EGP $s';
+}
 
 String fmtTime(DateTime t) {
   final h = t.hour % 12 == 0 ? 12 : t.hour % 12;

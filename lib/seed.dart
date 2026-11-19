@@ -54,7 +54,7 @@ List<MenuItem> itemsFor(Cafeteria c) {
         t[4] as String,
         t[5] as String,
         t[6] as String,
-        ((t[7] as double) * bump * 2).round() / 2,
+        (((t[7] as double) * 10 * bump) / 5).round() * 5.0,
         t[8] as double,
         t[9] as int,
         t[10] as int,
