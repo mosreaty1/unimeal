@@ -68,4 +68,38 @@ void main() {
       expect(added?.unitPrice, 65 * 1.25);
     });
   }
+
+  for (final rtl in [false, true]) {
+    testWidgets('bottom nav works (${rtl ? 'rtl' : 'ltr'})', (t) async {
+      t.view.physicalSize = const Size(720, 1500);
+      t.view.devicePixelRatio = 2;
+      final taps = <int>[];
+      await t.pumpWidget(MaterialApp(
+        builder: (c, child) => Directionality(
+            textDirection: rtl ? TextDirection.rtl : TextDirection.ltr, child: child!),
+        home: NavShell(
+          onChanged: taps.add,
+          items: const [
+            NavItem(Icons.home_outlined, 'Home'),
+            NavItem(Icons.favorite_border, 'Favorite'),
+            NavItem(Icons.qr_code_2_rounded, 'Orders'),
+            NavItem(Icons.shopping_bag_outlined, 'Cart', badge: 3),
+            NavItem(Icons.person_outline, 'Profile'),
+          ],
+          pages: [for (var i = 0; i < 5; i++) Center(child: Text('page $i'))],
+        ),
+      ));
+      await t.pump();
+      expect(t.takeException(), isNull);
+      expect(find.text('3'), findsOneWidget); // badge
+      expect(find.text('page 0'), findsOneWidget);
+      await t.tap(find.byIcon(Icons.qr_code_2_rounded)); // centre button
+      await t.pump();
+      expect(taps, [2]);
+      expect(find.text('page 2'), findsOneWidget);
+      await t.tap(find.text('Profile'));
+      await t.pump();
+      expect(taps, [2, 4]);
+    });
+  }
 }

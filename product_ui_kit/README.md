@@ -40,7 +40,25 @@ cup (drinks) or the emoji (food) is drawn.
 
 RTL/Arabic works automatically from the ambient `Directionality`.
 
+## Bottom menu (black curved bar + floating centre button)
+```dart
+NavShell(                                   // pages + bar in one widget
+  items: const [
+    NavItem(Icons.home_outlined, 'Home'),
+    NavItem(Icons.favorite_border, 'Favorite'),
+    NavItem(Icons.qr_code_2_rounded, 'Orders'),          // middle item = floating button
+    NavItem(Icons.shopping_bag_outlined, 'Cart', badge: 2),
+    NavItem(Icons.person_outline, 'Profile'),
+  ],
+  pages: const [HomePage(), FavPage(), OrdersPage(), CartPage(), ProfilePage()],
+)
+```
+Or use `CurvedBottomNav(items:, currentIndex:, onTap:)` inside your own `Scaffold(extendBody: true, ...)`.
+It keeps above the Android system bar, supports RTL, badges, and colours (`background`, `activeColor`, `centerColor`…).
+Give scrolling lists ~130 bottom padding so the last item is not hidden behind the bar.
+
 ## Files
+- `src/bottom_nav.dart` – `CurvedBottomNav`, `NavItem`, `NavShell`
 - `src/product_list_screen.dart` – header, search, category chips, staggered grid
 - `src/product_card.dart` – `ProductCard`, `StaggeredProducts`
 - `src/product_details_screen.dart` – sizes, art, quantity, note, swipe-to-add
